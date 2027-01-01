@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Avengers Roll RNG — Custom Admin</title>
+<style>
+  :root {
+    --bg: #0b1120; --card: #162032; --card-2: #1f2d47; --text: #f8fafc; --muted: #94a3b8;
+    --common: #eab308; --rare: #38bdf8; --legend: #a855f7; --mythic: #ec4899; --godly: #f97316; --admin: #ef4444;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); display: flex; justify-content: center; }
+  .app { width: 100%; max-width: 480px; }
+  .card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 10px 25px rgba(0,0,0,0.35); }
+  h2, h3 { margin: 0 0 10px 0; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge { background: var(--card-2); padding: 6px 10px; border-radius: 10px; font-size: 13px; font-weight: 800; }
+  .badge.admin { background: rgba(239,68,68,0.22); color: #fca5a5; border: 1px solid #ef4444; }
+  .btn { border: none; border-radius: 12px; padding: 12px 14px; font-weight: 800; font-size: 14px; cursor: pointer; color: #0f172a; }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .roll-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 62px; }
+  .roll-btn small { font-weight: 600; font-size: 12px; opacity: 0.9; margin-top: 2px; }
+  .c-common { background: var(--common); }
+  .c-rare { background: var(--rare); }
+  .c-legend { background: var(--legend); color: #fff; }
+  .c-mythic { background: var(--mythic); color: #fff; }
+  .c-godly { background: var(--godly); color: #fff; grid-column: span 2; }
+  .action-btn { background: var(--card-2); color: var(--text); border: 1px solid rgba(255,255,255,0.12); }
+  .action-btn.sell { color: #fde047; }
+  .action-btn.keep { color: #93c5fd; }
+  .status-msg { text-align: center; font-weight: 800; font-size: 15px; margin: 12px 0 4px 0; color: #fde047; min-height: 24px; }
+  .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hero-item { background: var(--card-2); border-radius: 12px; padding: 10px; border: 1px solid rgba(255,255,255,0.06); }
+  .hero-item .name { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
+  .hero-item .meta { font-size: 12px; color: var(--muted); }
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
+  .tab { flex: 1; background: var(--card); color: var(--muted); border: 1px solid rgba(255,255,255,0.08); padding: 9px 6px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer; text-align: center; white-space: nowrap; }
+  .tab.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+  .tab.admin-tab.active { background: var(--admin); border-color: var(--admin); }
+  input, select { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); background: #0b1120; color: #fff; font-size: 14px; margin-bottom: 8px; }
+  .hidden { display: none !important; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > * { flex: 1; }
+  .announce { background: linear-gradient(90deg, rgba(239,68,68,0.28), rgba(249,115,22,0.28)); border: 1px solid rgba(249,115,22,0.6); padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 800; margin-bottom: 10px; text-align: center; }
+  .code-box { background: #0b1120; padding: 10px; border-radius: 10px; font-family: monospace; font-size: 12px; word-break: break-all; border: 1px dashed #38bdf8; margin-top: 8px; }
+  .admin-section { background: rgba(11, 17, 32, 0.55); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .admin-label { display: block; font-size: 13px; font-weight: 800; color: #e2e8f0; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="authScreen" class="card">
+    <h2 style="text-align:center;">🦸‍♂️ Avengers Roll RNG</h2>
+    <p style="text-align:center; color:var(--muted); font-size:13px; margin-top:0;">Аккаунтаараа нэвтэрч эсвэл шинээр бүртгүүлж тоглоорой</p>
+    <input id="authUser" type="text" placeholder="Хэрэглэгчийн нэр" />
+    <input id="authPass" type="password" placeholder="Нууц үг" />
+    <div class="grid-2">
+      <button class="btn c-rare" onclick="loginUser()">Нэвтрэх</button>
+      <button class="btn c-common" onclick="registerUser()">Бүртгүүлэх</button>
+    </div>
+    <p style="font-size:12px; color:var(--muted); margin-top:12px; text-align:center; line-height:1.4;">
+      👑 Админ нэр: <b>admin</b> / нууц үг: <b>admin123</b><br/>
+      (Эсвэл Дэлгүүр хэсэгт <b>AVENGERS2027</b> кодыг оруулж Админ болно)
+    </p>
+  </div>
+
+  <div id="gameScreen" class="hidden">
+    <div id="globalBanner" class="announce hidden"></div>
+    <div class="card topbar">
+      <div>
+        <span id="displayUser" style="font-weight:800; font-size:15px;"></span>
+        <span id="adminBadge" class="badge admin hidden">👑 ADMIN</span>
+      </div>
+      <div class="row" style="flex:0 0 auto;">
+        <span class="badge" id="zoosDisplay">💰 100 zoos</span>
+        <button class="btn action-btn" style="padding:6px 10px; font-size:12px;" onclick="logoutUser()">Гарах</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" id="tabPlay" onclick="switchTab('play')">🎲 Тоглох</div>
+      <div class="tab" id="tabShop" onclick="switchTab('shop')">🛒 Дэлгүүр</div>
+      <div class="tab" id="tabRank" onclick="switchTab('rank')">🏆 Тоглогчид</div>
+      <div class="tab admin-tab hidden" id="tabAdmin" onclick="switchTab('admin')">👑 Admin</div>
+    </div>
+
+    <div id="viewPlay">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:8px;">
+          <span id="luckStat">🍀 Нийт аз: 1×</span>
+          <span id="autoStat">⚡ Auto Roll: Унтраалттай</span>
+        </div>
+        <div class="grid-2">
+          <button class="btn roll-btn c-common" onclick="rollTier('common')"><span>COMMON</span><small>50 zoos · 1×</small></button>
+          <button class="btn roll-btn c-rare" onclick="rollTier('rare')"><span>RARE</span><small>500 zoos · 1.5×</small></button>
+          <button class="btn roll-btn c-legend" onclick="rollTier('legend')"><span>LEGEND</span><small>10K zoos · 2×</small></button>
+          <button class="btn roll-btn c-mythic" onclick="rollTier('mythic')"><span>MYTHIC</span><small>1M zoos · 3×</small></button>
+          <button class="btn roll-btn c-godly" onclick="rollTier('godly')"><span>GODLY</span><small>10M zoos · 10×</small></button>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <button id="btnSell" class="btn action-btn sell" onclick="sellCurrent()" disabled>💰 Зарах</button>
+          <button id="btnKeep" class="btn action-btn keep" onclick="keepCurrent()" disabled>⭐ Цуглуулгад хадгалах</button>
+        </div>
+        <div id="statusMsg" class="status-msg">Эргүүлэх товч дарж эхэлнэ үү!</div>
+        <div class="row" style="margin-top:10px;">
+          <button id="btnAuto" class="btn action-btn" style="font-size:12px;" onclick="toggleAuto()">🔄 Auto Roll</button>
+          <button class="btn action-btn" style="font-size:12px;" onclick="freeBonus()">🎁 Үнэгүй 100 zoos</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>📚 Миний Avengers цуглуулга</h3>
+        <div id="collectionGrid" class="hero-grid"></div>
+      </div>
+    </div>
+
+    <div id="viewShop" class="hidden">
+      <div class="card">
+        <h3>🍀 Аз нэмэгдүүлэгч</h3>
+        <button class="btn c-rare" style="width:100%;" onclick="buyLuck()">🍀 Аз +0.5× авах (<span id="luckCost">1,000</span> zoos)</button>
+      </div>
+      <div class="card">
+        <h3>🎟️ Бэлгийн код оруулах</h3>
+        <input id="promoInput" type="text" placeholder="AVG-..." />
+        <button class="btn c-common" style="width:100%;" onclick="redeemPromo()">Код идэвхжүүлэх</button>
+      </div>
+      <div class="card">
+        <h3>🔑 Админ эрх авах</h3>
+        <input id="adminSecretInput" type="password" placeholder="AVENGERS2027" />
+        <button class="btn action-btn" style="width:100%;" onclick="claimAdmin()">Админ болох</button>
+      </div>
+    </div>
+
+    <div id="viewRank" class="hidden">
+      <div class="card">
+        <h3>🏆 Тоглогчид</h3>
+        <div id="leaderboardList"></div>
+      </div>
+    </div>
+
+    <div id="viewAdmin" class="hidden">
+      <div class="card" style="border-color: rgba(239,68,68,0.55);">
+        <h3 style="color:#fca5a5;">👑 ADMIN PANEL</h3>
+        <div class="admin-section">
+          <span class="admin-label">💰 1. Мөнгө (Zoos) хүссэнээрээ нэмэх / тавих</span>
+          <select id="adminTargetUser"></select>
+          <input id="customZoosInput" type="number" placeholder="Хүссэн дүнгээ бич (жишээ: 500000000)" />
+          <div class="grid-2">
+            <button class="btn c-common" onclick="adminCustomZoos('add')">➕ Мөнгө нэмэх</button>
+            <button class="btn c-godly" style="grid-column:auto;" onclick="adminCustomZoos('set')">✏️ Яг энэ дүнгээр тавих</button>
+          </div>
+        </div>
+        <div class="admin-section">
+          <span class="admin-label">🍀 2. Аз (Luck) хүссэнээрээ нэмэх / тавих</span>
+          <input id="customLuckInput" type="number" step="0.5" placeholder="Хүссэн азны тоогоо бич (жишээ: 100)" />
+          <div class="grid-2" style="margin-bottom:8px;">
+            <button class="btn c-rare" onclick="adminCustomUserLuck('add')">➕ Хувийн аз нэмэх</button>
+            <button class="btn action-btn" onclick="adminCustomUserLuck('set')">✏️ Хувийн аз тавих</button>
+          </div>
+          <button class="btn c-legend" style="width:100%;" onclick="adminCustomServerLuck()">🌍 Бүх серверийн азыг тавих</button>
+        </div>
+        <div class="admin-section">
+          <span class="admin-label">🦸‍♂️ 3. Баатар өгөх / Force Drop</span>
+          <select id="adminHeroSelect"></select>
+          <input id="customHeroCount" type="number" value="1" min="1" placeholder="Тоо ширхэг" />
+          <div class="grid-2">
+            <button class="btn c-mythic" onclick="adminGiveHero()">🎁 Цуглуулгад нэмэх</button>
+            <button class="btn action-btn" onclick="setForceHero()">🎯 Дараагийн Roll-д түгжих</button>
+          </div>
+        </div>
+        <div class="admin-section" style="margin-bottom:0;">
+          <span class="admin-label">🎟️ 4. Бэлгийн код үүсгэх & Зар тавих</span>
+          <div class="row">
+            <select id="customPromoType">
+              <option value="zoos">💰 Мөнгө (Zoos)</option>
+              <option value="luck">🍀 Аз (Luck ×)</option>
+              <option value="hero">🦸‍♂️ Баатар</option>
+            </select>
+            <input id="customPromoAmount" type="number" placeholder="Хэмжээ" />
+          </div>
+          <select id="customPromoHero" class="hidden"></select>
+          <button class="btn c-rare" style="width:100%; margin-bottom:8px;" onclick="generateCustomPromo()">🎁 Бэлгийн код үүсгэх</button>
+          <div id="generatedCodeBox" class="code-box hidden"></div>
+          <input id="bannerInput" type="text" placeholder="Дэлгэцийн дээр гарах зар..." style="margin-top:8px;" />
+          <button class="btn action-btn" style="width:100%;" onclick="updateBanner()">📢 Зар шинэчлэх</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const HEROES = [
+  { id: "Iron Man", icon: "🦾", value: 50, weight: 5000 },
+  { id: "Thor", icon: "⚡", value: 500, weight: 2200 },
+  { id: "Thanos", icon: "🟣", value: 1000, weight: 1200 },
+  { id: "Dr. Doom", icon: "🟢", value: 100000, weight: 400 },
+  { id: "Molecule Man", icon: "⚛️", value: 1000000, weight: 120 },
+  { id: "One Below All", icon: "👹", value: 100000000, weight: 25 },
+  { id: "One Above All", icon: "✨", value: 10000000000, weight: 5 }
+];
+const TIERS = { common: { cost: 50, mult: 1 }, rare: { cost: 500, mult: 1.5 }, legend: { cost: 10000, mult: 2 }, mythic: { cost: 1000000, mult: 3 }, godly: { cost: 10000000, mult: 10 } };
+let db = JSON.parse(localStorage.getItem("avengers_rng_db") || "null") || {
+  users: { "admin": { pass: "admin123", isAdmin: true, zoos: 50000000, luck: 2, usedCodes: [], collection: { "Iron Man": 3, "Thor": 2, "Thanos": 2, "Dr. Doom": 3, "Molecule Man": 0, "One Below All": 0, "One Above All": 0 } } },
+  serverLuck: 1, banner: ""
+};
+let currentUser = localStorage.getItem("avengers_rng_session") || null;
+let pendingHero = null, forcedHeroId = "", autoTimer = null;
+
+document.getElementById("customPromoType").addEventListener("change", function() {
+  document.getElementById("customPromoHero").classList.toggle("hidden", this.value !== "hero");
+});
+function saveDB() { localStorage.setItem("avengers_rng_db", JSON.stringify(db)); }
+function formatNum(n) {
+  if (n >= 1e12) return (n / 1e12).toFixed(2).replace(/\.00$/, "") + "T";
+  if (n >= 1e9) return (n / 1e9).toFixed(2).replace(/\.00$/, "") + "B";
+  if (n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.00$/, "") + "M";
+  if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
+  return Number(n).toLocaleString();
+}
+function registerUser() {
+  const u = document.getElementById("authUser").value.trim(), p = document.getElementById("authPass").value.trim();
+  if (!u || !p) return alert("Нэр болон нууц үгээ оруулна уу!");
+  if (db.users[u]) return alert("Энэ нэр бүртгэлтэй байна!");
+  db.users[u] = { pass: p, isAdmin: false, zoos: 250, luck: 1, usedCodes: [], collection: { "Iron Man": 0, "Thor": 0, "Thanos": 0, "Dr. Doom": 0, "Molecule Man": 0, "One Below All": 0, "One Above All": 0 } };
+  saveDB(); currentUser = u; localStorage.setItem("avengers_rng_session", u); initApp();
+}
+function loginUser() {
+  const u = document.getElementById("authUser").value.trim(), p = document.getElementById("authPass").value.trim();
+  if (!db.users[u] || db.users[u].pass !== p) return alert("Хэрэглэгчийн нэр эсвэл нууц үг буруу!");
+  currentUser = u; localStorage.setItem("avengers_rng_session", u); initApp();
+}
+function logoutUser() {
+  stopAuto(); currentUser = null; pendingHero = null; localStorage.removeItem("avengers_rng_session");
+  document.getElementById("gameScreen").classList.add("hidden"); document.getElementById("authScreen").classList.remove("hidden");
+}
+function initApp() {
+  if (!currentUser || !db.users[currentUser]) return;
+  document.getElementById("authScreen").classList.add("hidden"); document.getElementById("gameScreen").classList.remove("hidden");
+  const heroSel = document.getElementById("adminHeroSelect"), promoHeroSel = document.getElementById("customPromoHero");
+  if (heroSel.options.length === 0) {
+    HEROES.forEach(h => {
+      const o1 = document.createElement("option"); o1.value = h.id; o1.textContent = `${h.icon} ${h.id}`; heroSel.appendChild(o1);
+      const o2 = document.createElement("option"); o2.value = h.id; o2.textContent = `${h.icon} ${h.id}`; promoHeroSel.appendChild(o2);
+    });
+  }
+  renderAll();
+}
+function renderAll() {
+  const user = db.users[currentUser];
+  document.getElementById("displayUser").textContent = "👤 " + currentUser;
+  document.getElementById("zoosDisplay").textContent = "💰 " + formatNum(user.zoos) + " zoos";
+  document.getElementById("adminBadge").classList.toggle("hidden", !user.isAdmin);
+  document.getElementById("tabAdmin").classList.toggle("hidden", !user.isAdmin);
+  const bannerEl = document.getElementById("globalBanner");
+  if (db.banner) { bannerEl.textContent = "📢 " + db.banner; bannerEl.classList.remove("hidden"); } else { bannerEl.classList.add("hidden"); }
+  const totalLuck = Number((user.luck * db.serverLuck).toFixed(2));
+  document.getElementById("luckStat").textContent = `🍀 Нийт аз: ${formatNum(totalLuck)}×`;
+  document.getElementById("luckCost").textContent = formatNum(Math.round(1000 * Math.pow(2.2, Math.max(0, (user.luck - 1) * 2))));
+  const grid = document.getElementById("collectionGrid"); grid.innerHTML = "";
+  HEROES.forEach(h => {
+    const div = document.createElement("div"); div.className = "hero-item";
+    div.innerHTML = `<div class="name">${h.icon} ${h.id}</div><div class="meta">${user.collection[h.id] || 0} owned · ${h.value.toLocaleString()} zoos</div>`;
+    grid.appendChild(div);
+  });
+  renderLeaderboard(); renderAdminTargets();
+}
+function rollTier(tierKey) {
+  const user = db.users[currentUser], tier = TIERS[tierKey];
+  if (pendingHero) keepCurrent();
+  if (user.zoos < tier.cost) { document.getElementById("statusMsg").textContent = "❌ Зоос хүрэхгүй байна!"; stopAuto(); return; }
+  user.zoos -= tier.cost;
+  let chosen = null;
+  if (forcedHeroId) { chosen = HEROES.find(h => h.id === forcedHeroId); forcedHeroId = ""; }
+  else {
+    const luckFactor = tier.mult * user.luck * db.serverLuck;
+    const weights = HEROES.map((h, idx) => h.weight * (idx === 0 ? 1 : Math.pow(luckFactor, idx * 0.55)));
+    let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < HEROES.length; i++) { r -= weights[i]; if (r <= 0) { chosen = HEROES[i]; break; } }
+    if (!chosen) chosen = HEROES[0];
+  }
+  pendingHero = chosen;
+  document.getElementById("statusMsg").textContent = `${chosen.icon} ${chosen.id} гарлаа! Зарах эсвэл хадгалах уу?`;
+  document.getElementById("btnSell").disabled = false; document.getElementById("btnKeep").disabled = false;
+  saveDB(); renderAll();
+}
+function sellCurrent() {
+  if (!pendingHero) return;
+  db.users[currentUser].zoos += pendingHero.value;
+  document.getElementById("statusMsg").textContent = `💰 ${pendingHero.id}-г зарлаа!`;
+  pendingHero = null; document.getElementById("btnSell").disabled = true; document.getElementById("btnKeep").disabled = true;
+  saveDB(); renderAll();
+}
+function keepCurrent() {
+  if (!pendingHero) return;
+  const col = db.users[currentUser].collection; col[pendingHero.id] = (col[pendingHero.id] || 0) + 1;
+  document.getElementById("statusMsg").textContent = `⭐ ${pendingHero.id} хадгалагдлаа!`;
+  pendingHero = null; document.getElementById("btnSell").disabled = true; document.getElementById("btnKeep").disabled = true;
+  saveDB(); renderAll();
+}
+function toggleAuto() {
+  if (autoTimer) { stopAuto(); }
+  else {
+    document.getElementById("autoStat").textContent = "⚡ Auto Roll: Асаалттай";
+    document.getElementById("btnAuto").style.background = "#22c55e";
+    autoTimer = setInterval(() => { if (pendingHero) keepCurrent(); rollTier("common"); }, 650);
+  }
+}
+function stopAuto() {
+  if (autoTimer) clearInterval(autoTimer); autoTimer = null;
+  document.getElementById("autoStat").textContent = "⚡ Auto Roll: Унтраалттай"; document.getElementById("btnAuto").style.background = "";
+}
+function freeBonus() {
+  if (db.users[currentUser].zoos >= 100) return alert("Зоос чинь 100-аас бага үед авна!");
+  db.users[currentUser].zoos += 100; saveDB(); renderAll();
+}
+function buyLuck() {
+  const user = db.users[currentUser], cost = Math.round(1000 * Math.pow(2.2, Math.max(0, (user.luck - 1) * 2)));
+  if (user.zoos < cost) return alert("Зоос хүрэхгүй байна!");
+  user.zoos -= cost; user.luck = Math.round((user.luck + 0.5) * 10) / 10; saveDB(); renderAll();
+}
+function claimAdmin() {
+  if (document.getElementById("adminSecretInput").value.trim() === "AVENGERS2027") {
+    db.users[currentUser].isAdmin = true; saveDB(); renderAll(); alert("👑 ADMIN эрхтэй боллоо!");
+  } else alert("❌ Код буруу!");
+}
+function adminCustomZoos(mode) {
+  const target = document.getElementById("adminTargetUser").value || currentUser;
+  const val = parseFloat(document.getElementById("customZoosInput").value);
+  if (isNaN(val) || val < 0) return alert("Зөв тоо оруулна уу!");
+  if (mode === "add") db.users[target].zoos += Math.floor(val); else db.users[target].zoos = Math.floor(val);
+  saveDB(); renderAll(); alert("✅ Мөнгө шинэчлэгдлээ!");
+}
+function adminCustomUserLuck(mode) {
+  const target = document.getElementById("adminTargetUser").value || currentUser;
+  const val = parseFloat(document.getElementById("customLuckInput").value);
+  if (isNaN(val) || val <= 0) return alert("0-ээс их тоо оруулна уу!");
+  if (mode === "add") db.users[target].luck = Number((db.users[target].luck + val).toFixed(2));
+  else db.users[target].luck = Number(val.toFixed(2));
+  saveDB(); renderAll(); alert("🍀 Аз шинэчлэгдлээ!");
+}
+function adminCustomServerLuck() {
+  const val = parseFloat(document.getElementById("customLuckInput").value);
+  if (isNaN(val) || val <= 0) return alert("0-ээс их тоо оруулна уу!");
+  db.serverLuck = Number(val.toFixed(2)); saveDB(); renderAll(); alert("🌍 Серверийн аз шинэчлэгдлээ!");
+}
+function adminGiveHero() {
+  const target = document.getElementById("adminTargetUser").value || currentUser;
+  const heroId = document.getElementById("adminHeroSelect").value;
+  const count = parseInt(document.getElementById("customHeroCount").value, 10) || 1;
+  db.users[target].collection[heroId] = (db.users[target].collection[heroId] || 0) + count;
+  saveDB(); renderAll(); alert(`🎁 ${count} ширхэг ${heroId} нэмлээ!`);
+}
+function setForceHero() { forcedHeroId = document.getElementById("adminHeroSelect").value; alert(`🎯 Дараагийн Roll дээр ${forcedHeroId} унана!`); }
+function generateCustomPromo() {
+  const type = document.getElementById("customPromoType").value, amt = parseFloat(document.getElementById("customPromoAmount").value) || 1;
+  const hero = document.getElementById("customPromoHero").value, nonce = Math.random().toString(36).substring(2, 6).toUpperCase();
+  const rawStr = type === "hero" ? `hero_${hero}_${Math.floor(amt)}|${nonce}` : `${type}_${amt}|${nonce}`;
+  const code = "AVG-" + btoa(unescape(encodeURIComponent(rawStr)));
+  const box = document.getElementById("generatedCodeBox"); box.textContent = code; box.classList.remove("hidden");
+}
+function redeemPromo() {
+  const raw = document.getElementById("promoInput").value.trim(), user = db.users[currentUser];
+  if (!raw.startsWith("AVG-")) return alert("❌ Буруу код!");
+  if (!user.usedCodes) user.usedCodes = [];
+  if (user.usedCodes.includes(raw)) return alert("⚠️ Ашигласан код байна!");
+  try {
+    const parts = decodeURIComponent(escape(atob(raw.slice(4)))).split("|")[0].split("_");
+    if (parts[0] === "zoos") user.zoos += Math.floor(parseFloat(parts[1]));
+    else if (parts[0] === "luck") user.luck = Number((user.luck + parseFloat(parts[1])).toFixed(2));
+    else if (parts[0] === "hero") user.collection[parts[1]] = (user.collection[parts[1]] || 0) + (parseInt(parts[2], 10) || 1);
+    else return alert("❌ Хүчингүй код!");
+    user.usedCodes.push(raw); document.getElementById("promoInput").value = ""; saveDB(); renderAll(); alert("🎉 Амжилттай идэвхжүүллээ!");
+  } catch (e) { alert("❌ Код буруу!"); }
+}
+function updateBanner() { db.banner = document.getElementById("bannerInput").value.trim(); saveDB(); renderAll(); }
+function renderAdminTargets() {
+  const sel = document.getElementById("adminTargetUser"), prev = sel.value; sel.innerHTML = "";
+  Object.keys(db.users).forEach(u => { const o = document.createElement("option"); o.value = u; o.textContent = u; sel.appendChild(o); });
+  sel.value = (prev && db.users[prev]) ? prev : currentUser;
+}
+function renderLeaderboard() {
+  const list = document.getElementById("leaderboardList"); list.innerHTML = "";
+  Object.entries(db.users).map(([name, data]) => {
+    let colVal = 0; HEROES.forEach(h => { colVal += (data.collection[h.id] || 0) * h.value; });
+    return { name, isAdmin: data.isAdmin, luck: data.luck, total: data.zoos + colVal };
+  }).sort((a, b) => b.total - a.total).forEach((p, i) => {
+    const row = document.createElement("div"); row.className = "hero-item"; row.style.marginBottom = "8px";
+    row.innerHTML = `<div class="name">#${i + 1} ${p.name} ${p.isAdmin ? "👑" : ""}</div><div class="meta">Хөрөнгө: ${formatNum(p.total)} zoos · Аз: ${p.luck}×</div>`;
+    list.appendChild(row);
+  });
+}
+function switchTab(t) {
+  ["play", "shop", "rank", "admin"].forEach(k => {
+    document.getElementById("view" + k[0].toUpperCase() + k.slice(1)).classList.add("hidden");
+    document.getElementById("tab" + k[0].toUpperCase() + k.slice(1)).classList.remove("active");
+  });
+  document.getElementById("view" + t[0].toUpperCase() + t.slice(1)).classList.remove("hidden");
+  document.getElementById("tab" + t[0].toUpperCase() + t.slice(1)).classList.add("active");
+}
+if (currentUser && db.users[currentUser]) initApp();
+</script>
+</body>
+</html>
