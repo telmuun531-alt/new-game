@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GROW A GARDEN — Official Replica</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ЦАГ АГААРЫН ЭФФЕКТ -->
+    <div id="weatherLayer"></div>
+
+    <!-- ТУСДАА БҮРТГҮҮЛЭХ & НЭВТРЭХ ДЭЛГЭЦ -->
+    <div id="portalScreen">
+        <div class="portal-container">
+            <div class="portal-badge">🌱 Roblox Grow a Garden Replica</div>
+            <h1 class="portal-title">GROW A GARDEN</h1>
+            <p class="portal-subtitle">Өөрийн бүртгэлээр орж цэцэрлэгээ хөгжүүлээрэй</p>
+
+            <div class="portal-switch">
+                <button class="switch-btn active" id="btnModeLogin" onclick="setPortalMode('login')">🔑 Нэвтрэх</button>
+                <button class="switch-btn" id="btnModeReg" onclick="setPortalMode('register')">📝 Бүртгүүлэх</button>
+            </div>
+
+            <div class="form-field">
+                <label>Тоглогчийн нэр (Username)</label>
+                <input type="text" id="inputUser" placeholder="Жишээ: Batbold123">
+            </div>
+
+            <div class="form-field">
+                <label>Нууц үг (Password)</label>
+                <input type="password" id="inputPass" placeholder="••••••••">
+            </div>
+
+            <button class="btn-enter-game" id="btnPortalSubmit" onclick="submitPortal()">🚀 Тоглоомд нэвтрэх</button>
+            <div class="portal-error" id="portalErrorMsg"></div>
+        </div>
+    </div>
+
+    <!-- ДЭЭД ХЯНАЛТЫН САМБАР -->
+    <header class="top-hud">
+        <div class="hud-brand">
+            <div class="hud-title">🌻 GROW A GARDEN</div>
+            <div class="player-tag">
+                👤 <span id="hudUsername">Тоглогч</span>
+                <span class="owner-badge" id="hudOwnerTag" style="display: none;">👑 OWNER</span>
+            </div>
+        </div>
+
+        <div class="hud-currencies">
+            <div class="currency-box sheckles-text">¢ <span id="hudSheckles">0</span> Sheckles</div>
+            <div class="currency-box tokens-text">🪙 <span id="hudTokens">0</span> Tokens</div>
+            <div class="currency-box">⭐ Lvl <span id="hudLevel">1</span> (<span id="hudXp">0</span>/<span id="hudMaxXp">100</span>)</div>
+            <div class="weather-pill" id="hudWeather">☀️ Нартай (1.0x)</div>
+
+            <!-- ЗӨВХӨН ЧАМД ХАРАГДАХ АДМИН ТОВЧ -->
+            <button class="btn-owner-panel" id="btnOpenOwnerPanel" style="display: none;" onclick="toggleOwnerModal(true)">
+                👑 OWNER PANEL
+            </button>
+
+            <button class="btn-exit" onclick="logoutAccount()">🚪 Гарах</button>
+        </div>
+    </header>
+
+    <!-- ҮНДСЭН 3 БАГАНА -->
+    <main class="game-grid">
+        
+        <!-- ЗҮҮН БАГАНА: ДЭЛГҮҮР (SEEDS, TREES, GEAR, EGGS) -->
+        <section class="side-panel">
+            <div class="nav-tabs">
+                <button class="nav-tab-btn active" onclick="switchStoreTab('seeds', this)">🌱 Үр</button>
+                <button class="nav-tab-btn" onclick="switchStoreTab('trees', this)">🌳 Мод</button>
+                <button class="nav-tab-btn" onclick="switchStoreTab('gear', this)">🛠️ Багаж</button>
+                <button class="nav-tab-btn" onclick="switchStoreTab('eggs', this)">🥚 Өндөг</button>
+            </div>
+
+            <div class="timer-strip">
+                <span>🔄 Дэлгүүр шинэчлэгдэх:</span>
+                <span id="storeCountdown" style="color: #f1c40f;">03:00</span>
+            </div>
+
+            <div class="store-list" id="storeItemsContainer"></div>
+        </section>
+
+        <!-- ГОЛ БАГАНА: ЦЭЦЭРЛЭГ -->
+        <section class="garden-field">
+            <div class="garden-header">
+                <div>
+                    <h2 id="gardenTitleText" style="font-size: 1.4rem;">🏡 Миний Цэцэрлэг</h2>
+                    <p style="font-size: 0.85rem; margin-top: 2px;">
+                        Гарт барьсан: <strong id="activeHandText" style="color: #ffeaa7;">Луувангийн үр</strong>
+                    </p>
+                </div>
+
+                <div class="garden-btns">
+                    <button class="action-btn" id="btnBackHome" style="background: #e74c3c; display: none;" onclick="goBackMyGarden()">
+                        🏠 Өөрийн талбай руу буцах
+                    </button>
+                    <button class="action-btn btn-collect-all" onclick="collectAllReady()">🌾 Бүгдийг хураах</button>
+                    <button class="action-btn btn-expand-land" id="btnExpandGarden" onclick="expandPlots()">➕ Талбай тэлэх</button>
+                </div>
+            </div>
+
+            <div class="soil-matrix" id="soilGrid"></div>
+        </section>
+
+        <!-- БАРУУН БАГАНА: ЦҮНХ, АМЬТАД, ДААЛГАВАР, ТОГЛОГЧИД -->
+        <section class="side-panel">
+            <div class="nav-tabs">
+                <button class="nav-tab-btn active" onclick="switchRightTab('bag', this)">🎒 Цүнх (<span id="bagTotalCount">0</span>)</button>
+                <button class="nav-tab-btn" onclick="switchRightTab('pets', this)">🐾 Амьтад</button>
+                <button class="nav-tab-btn" onclick="switchRightTab('quests', this)">📜 Даалгавар</button>
+                <button class="nav-tab-btn" onclick="switchRightTab('server', this)">🌍 Тоглогчид</button>
+            </div>
+
+            <!-- 1. Цүнх -->
+            <div id="right-bag">
+                <button class="action-btn btn-sell-bag" onclick="sellEntireBag()">¢ Бүх ургацыг зарах (Sell All)</button>
+                <div class="bag-matrix" id="bagItemsGrid" style="margin-top: 12px;"></div>
+            </div>
+
+            <!-- 2. Тэжээвэр амьтад -->
+            <div id="right-pets" style="display: none; flex-direction: column; gap: 10px;">
+                <p style="font-size: 0.8rem; color: #64748b;">Хамгийн ихдээ 3 амьтан зэрэг дагуулна:</p>
+                <div id="petListContainer" style="display: flex; flex-direction: column; gap: 8px;"></div>
+            </div>
+
+            <!-- 3. Даалгавар -->
+            <div id="right-quests" style="display: none; flex-direction: column; gap: 10px;">
+                <div id="questListContainer" style="display: flex; flex-direction: column; gap: 8px;"></div>
+            </div>
+
+            <!-- 4. Бусад тоглогчид -->
+            <div id="right-server" style="display: none; flex-direction: column; gap: 10px;">
+                <p style="font-size: 0.8rem; color: #64748b;">Бүртгэлтэй тоглогчдын цэцэрлэгээр зочлох:</p>
+                <div id="playerListContainer" style="display: flex; flex-direction: column; gap: 8px;"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ЗӨВХӨН ЧАМД ЗОРИУЛСАН OWNER ADMIN PANEL -->
+    <div id="ownerAdminModal">
+        <div class="owner-window">
+            <div class="owner-top">
+                <div>
+                    <h2 style="color: #fbc531;">👑 OWNER EXCLUSIVE ADMIN PANEL</h2>
+                    <p style="font-size: 0.8rem; color: #dcdde1;">Зөвхөн тоглоом эзэмшигчид зориулсан хяналтын самбар</p>
+                </div>
+                <button class="action-btn" style="background: #e84118;" onclick="toggleOwnerModal(false)">✖ Хаах</button>
+            </div>
+
+            <div class="owner-grid">
+                <!-- 1. Sheckles & Tokens өгөх -->
+                <div class="owner-module">
+                    <h4>💰 Sheckles & Tokens Олгох</h4>
+                    <select id="admSelectPlayer" class="adm-dropdown"></select>
+                    <input type="number" id="admInputSheckles" class="adm-field" placeholder="Sheckles дүн (жнь: 500000)">
+                    <button class="btn-owner-act" style="background: #27ae60;" onclick="ownerGiveCurrency('sheckles')">+ Sheckles (¢) өгөх</button>
+                    <input type="number" id="admInputTokens" class="adm-field" placeholder="Tokens дүн (жнь: 100)" style="margin-top: 8px;">
+                    <button class="btn-owner-act" style="background: #e67e22;" onclick="ownerGiveCurrency('tokens')">+ Tokens (🪙) өгөх</button>
+                </div>
+
+                <!-- 2. Цаг агаар & Мутаци -->
+                <div class="owner-module">
+                    <h4>⛈️ Цаг Агаар & Мутаци Удирдах</h4>
+                    <button class="btn-owner-act" style="background: #3498db;" onclick="ownerForceWeather('sunny')">☀️ Нартай (Sunny)</button>
+                    <button class="btn-owner-act" style="background: #2980b9;" onclick="ownerForceWeather('rain')">🌧️ Аадар бороо (Wet 2x)</button>
+                    <button class="btn-owner-act" style="background: #00a8ff;" onclick="ownerForceWeather('snow')">❄️ Цасан шуурга (Frozen 5x)</button>
+                    <button class="btn-owner-act" style="background: #8c7ae6;" onclick="ownerForceWeather('storm')">⚡ Аянга цахилгаан (Shocked 10x)</button>
+                    <button class="btn-owner-act" style="background: #e84393;" onclick="ownerForceWeather('rainbow')">🌈 Солонго (Rainbow 25x)</button>
+                </div>
+
+                <!-- 3. Ховор Амьтан & Мод өгөх -->
+                <div class="owner-module">
+                    <h4>🎁 Ховор Амьтан & Шууд Ургуулах</h4>
+                    <select id="admSelectPet" class="adm-dropdown"></select>
+                    <button class="btn-owner-act" style="background: #f39c12;" onclick="ownerGivePet()">🐾 Сонгосон амьтныг авах</button>
+                    <hr style="border-color: #485460; margin: 10px 0;">
+                    <button class="btn-owner-act" style="background: #16a085;" onclick="ownerRestockAll()">🔄 Дэлгүүрийг шууд дүүргэх</button>
+                    <button class="btn-owner-act" style="background: #d35400;" onclick="ownerGrowAllInstant()">⚡ Миний бүх ургацыг шууд ургуулах</button>
+                    <button class="btn-owner-act" style="background: #9b59b6;" onclick="ownerMutateAllRainbow()">🌈 Бүх ургацыг RAINBOW болгох</button>
+                </div>
+
+                <!-- 4. Тоглогчдыг удирдах -->
+                <div class="owner-module">
+                    <h4>🛡️ Тоглогчийн Бүртгэл Удирдах</h4>
+                    <select id="admSelectTargetManage" class="adm-dropdown"></select>
+                    <button class="btn-owner-act" style="background: #e67e22;" onclick="ownerResetAccount()">🔄 Тоглогчийн ахицыг тэглэх</button>
+                    <button class="btn-owner-act" style="background: #c23616;" onclick="ownerDeleteAccount()">🗑️ Тоглогчийн бүртгэлийг устгах</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notifyStack"></div>
+
+    <!-- JS ФАЙЛУУД -->
+    <script src="data.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
