@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Grow a Garden — Full Roblox Copy</title>
+<style>
+  :root {
+    --bg: #0a120d; --card: #132219; --card2: #1b3124; --text: #f8fafc; --muted: #94a3b8;
+    --green: #22c55e; --gold: #eab308; --blue: #38bdf8; --purple: #a855f7; --pink: #ec4899; --admin: #ef4444;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; padding: 8px; background: var(--bg); color: var(--text); display: flex; justify-content: center; }
+  .app { width: 100%; max-width: 470px; }
+  .card { background: var(--card); border-radius: 14px; padding: 11px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.08); }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .badge { background: var(--card2); padding: 4px 7px; border-radius: 7px; font-size: 11px; font-weight: 800; }
+  .badge.admin { background: rgba(239,68,68,0.25); color: #fca5a5; border: 1px solid #ef4444; }
+  .btn { border: none; border-radius: 9px; padding: 9px 11px; font-weight: 800; font-size: 12px; cursor: pointer; color: #052e16; }
+  .btn:active { opacity: 0.85; }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .c-green { background: var(--green); }
+  .c-gold { background: var(--gold); }
+  .c-blue { background: var(--blue); color: #0f172a; }
+  .c-purple { background: var(--purple); color: #fff; }
+  .c-pink { background: var(--pink); color: #fff; }
+  .action-btn { background: var(--card2); color: var(--text); border: 1px solid rgba(255,255,255,0.12); }
+  input, select { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: #0a120d; color: #fff; font-size: 13px; margin-bottom: 7px; }
+  .hidden { display: none !important; }
+  .row { display: flex; gap: 6px; align-items: center; }
+  .row > * { flex: 1; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .google-box { max-width: 360px; margin: 36px auto; padding: 22px 18px; text-align: center; }
+  .link-btn { color: #38bdf8; font-weight: 700; font-size: 13px; background: none; border: none; cursor: pointer; padding: 4px; }
+
+  /* ROBLOX TOP HUD */
+  .rbx-hud { display: flex; gap: 4px; margin-bottom: 8px; overflow-x: auto; }
+  .hud-btn { flex: 1; padding: 8px 3px; border-radius: 9px; border: 2px solid rgba(0,0,0,0.4); font-weight: 900; font-size: 11px; cursor: pointer; color: #fff; text-shadow: 0 1px 2px #000; text-align: center; white-space: nowrap; }
+  .hud-seeds { background: #16a34a; }
+  .hud-garden { background: #2563eb; }
+  .hud-sell { background: #eab308; color: #1c1917; text-shadow: none; }
+  .hud-pets { background: #9333ea; }
+  .hud-admin { background: #dc2626; }
+  .hud-btn.active { border-color: #fff; box-shadow: 0 3px 8px rgba(255,255,255,0.25); }
+
+  /* ROBLOX 3D WORLD */
+  .rbx-world {
+    background-color: #22c55e;
+    background-image: radial-gradient(rgba(0,0,0,0.14) 2px, transparent 2px);
+    background-size: 14px 14px;
+    border-radius: 13px; border: 3px solid #14532d; padding: 9px; position: relative;
+  }
+  .rbx-world.rain { background-color: #15803d; }
+  .rbx-world.storm { background-color: #1e1b4b; }
+  .rbx-world.frost { background-color: #0284c7; }
+  .world-top { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 7px; }
+  .stall { background: #78350f; border: 2px solid #451a03; border-radius: 8px; padding: 4px 6px; text-align: center; cursor: pointer; flex: 1; box-shadow: 0 3px 0 #451a03; }
+  .stall-roof { height: 7px; border-radius: 3px; margin-bottom: 3px; background: repeating-linear-gradient(90deg, #ef4444 0 7px, #fff 7px 14px); }
+  .stall.sell-stall .stall-roof { background: repeating-linear-gradient(90deg, #eab308 0 7px, #fff 7px 14px); }
+  .stall.pet-stall .stall-roof { background: repeating-linear-gradient(90deg, #a855f7 0 7px, #fff 7px 14px); }
+  .stall-title { font-size: 10px; font-weight: 900; color: #fff; text-shadow: 0 1px 1px #000; }
+  .stall-sub { font-size: 9px; color: #fde047; font-weight: 800; }
+
+  /* R6 AVATAR */
+  .player-stage { display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.32); border-radius: 9px; padding: 5px 8px; margin-bottom: 7px; gap: 6px; }
+  .r6 { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+  .r6-head { width: 14px; height: 14px; background: #facc15; border: 1.5px solid #000; border-radius: 2px; }
+  .r6-mid { display: flex; gap: 1px; margin-top: 1px; }
+  .r6-arm { width: 6px; height: 16px; background: #facc15; border: 1.5px solid #000; }
+  .r6-torso { width: 16px; height: 17px; background: #2563eb; border: 1.5px solid #000; }
+  .r6-legs { display: flex; gap: 1px; margin-top: 1px; }
+  .r6-leg { width: 7px; height: 15px; background: #16a34a; border: 1.5px solid #000; }
+
+  /* GARDEN PLOTS */
+  .fence-box { background: #713f12; border: 3px solid #a16207; border-radius: 9px; padding: 7px; }
+  .garden-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .plot {
+    background-color: #451a03;
+    background-image: radial-gradient(rgba(255,255,255,0.07) 1.5px, transparent 1.5px);
+    background-size: 10px 10px;
+    border: 2px solid #290f02; border-radius: 7px; height: 84px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    padding: 2px; cursor: pointer; position: relative;
+  }
+  .plot.wet { background-color: #271003; border-color: #38bdf8; }
+  .plot.ready { border-color: #fde047; box-shadow: 0 0 8px rgba(253,224,71,0.6); }
+  .crop-3d { width: 30px; height: 30px; border-radius: 6px; border: 2px solid #000; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 2px 0 rgba(0,0,0,0.6); margin-bottom: 2px; }
+  .plot-name { font-size: 10px; font-weight: 900; color: #fff; text-shadow: 0 1px 1px #000; }
+  .plot-sub { font-size: 9px; color: #fde047; font-weight: 800; }
+  .mut-tag { position: absolute; top: 2px; right: 2px; font-size: 8px; font-weight: 900; padding: 1px 3px; border-radius: 3px; background: #000; }
+
+  .shop-item { display: flex; justify-content: space-between; align-items: center; background: var(--card2); padding: 8px 10px; border-radius: 9px; margin-bottom: 6px; gap: 6px; }
+  .rarity-tag { font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 4px; text-transform: uppercase; }
+  .status { text-align: center; font-weight: 800; font-size: 12px; color: #fde047; margin: 5px 0; min-height: 16px; }
+  .scroll-list { max-height: 360px; overflow-y: auto; padding-right: 2px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- AUTH -->
+  <div id="loginView" class="card google-box">
+    <div style="width:34px;height:34px;background:#22c55e;border:3px solid #78350f;margin:0 auto 8px auto;border-radius:6px;"></div>
+    <h2 style="font-size:19px;margin:0 0 4px 0;">Нэвтрэх</h2>
+    <p style="color:var(--muted); font-size:12px; margin:0 0 14px 0;">Grow a Garden аккаунтаа оруулна уу</p>
+    <input id="loginUser" type="text" placeholder="Хэрэглэгчийн нэр" />
+    <input id="loginPass" type="password" placeholder="Нууц үг" />
+    <button class="btn c-green" style="width:100%;" onclick="doLogin()">Тоглох</button>
+    <div style="margin-top:12px; text-align:left;">
+      <button class="link-btn" onclick="showAuth('reg')">Шинээр бүртгүүлэх</button>
+    </div>
+  </div>
+
+  <div id="regView" class="card google-box hidden">
+    <div style="width:34px;height:34px;background:#eab308;border:3px solid #16a34a;margin:0 auto 8px auto;border-radius:6px;"></div>
+    <h2 style="font-size:19px;margin:0 0 4px 0;">Бүртгүүлэх</h2>
+    <p style="color:var(--muted); font-size:12px; margin:0 0 14px 0;">Шинэ цэцэрлэгчийн аккаунт үүсгэх</p>
+    <input id="regUser" type="text" placeholder="Хэрэглэгчийн нэр" />
+    <input id="regPass" type="password" placeholder="Нууц үг" />
+    <button class="btn c-gold" style="width:100%;" onclick="doRegister()">Бүртгүүлэх</button>
+    <div style="margin-top:12px; text-align:left;">
+      <button class="link-btn" onclick="showAuth('login')">← Буцах</button>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div id="gameView" class="hidden">
+    <div class="card topbar">
+      <div style="display:flex;align-items:center;gap:4px;">
+        <b id="uiName" style="font-size:12px;"></b>
+        <span class="badge" id="uiWeather">☀️</span>
+        <span id="uiAdm" class="badge admin hidden">ADMIN</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <span class="badge" style="color:#fde047;" id="uiZoos">100¢</span>
+        <span class="badge" style="color:#38bdf8;" id="uiTokens">🪙 0</span>
+        <button class="btn action-btn" style="padding:4px 7px; font-size:11px;" onclick="doLogout()">Гарах</button>
+      </div>
+    </div>
+
+    <div class="rbx-hud">
+      <div class="hud-btn hud-seeds" id="tSeeds" onclick="setTab('seeds')">🌱 Seeds</div>
+      <div class="hud-btn hud-garden active" id="tGarden" onclick="setTab('garden')">🏡 Garden</div>
+      <div class="hud-btn hud-sell" id="tSell" onclick="setTab('sell')">💰 Sell (<span id="bagCount">0</span>)</div>
+      <div class="hud-btn hud-pets" id="tPets" onclick="setTab('pets')">🐾 Pets</div>
+      <div class="hud-btn hud-admin hidden" id="tAdmin" onclick="setTab('admin')">👑 Admin</div>
+    </div>
+
+    <!-- 1. GARDEN -->
+    <div id="vGarden">
+      <div id="rbxWorld" class="rbx-world">
+        <div class="world-top">
+          <div class="stall" onclick="setTab('seeds')">
+            <div class="stall-roof"></div>
+            <div class="stall-title">🌱 SEED SHOP</div>
+            <div class="stall-sub" id="hudTimer">05:00</div>
+          </div>
+          <div class="stall sell-stall" onclick="setTab('sell')">
+            <div class="stall-roof"></div>
+            <div class="stall-title">💰 SELL</div>
+            <div class="stall-sub">Steven</div>
+          </div>
+          <div class="stall pet-stall" onclick="setTab('pets')">
+            <div class="stall-roof"></div>
+            <div class="stall-title">🥚 PETS</div>
+            <div class="stall-sub">Raphael</div>
+          </div>
+        </div>
+
+        <div class="player-stage">
+          <div style="display:flex;align-items:center;gap:7px;">
+            <div class="r6">
+              <div class="r6-head"></div>
+              <div class="r6-mid"><div class="r6-arm"></div><div class="r6-torso"></div><div class="r6-arm"></div></div>
+              <div class="r6-legs"><div class="r6-leg"></div><div class="r6-leg"></div></div>
+            </div>
+            <div>
+              <div style="font-size:11px; font-weight:900;" id="stageUser">Player</div>
+              <div style="font-size:9px; color:#fde047;" id="stagePets">🐾 0/3</div>
+            </div>
+          </div>
+          <select id="activeSeedSel" style="width:auto; max-width:165px; margin:0; padding:6px; font-size:11px; background:#0f172a;"></select>
+        </div>
+
+        <div class="fence-box">
+          <div id="gardenGrid" class="garden-grid"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:8px;">
+        <div id="gardenMsg" class="status">Шороон дээр дарж үрээ тарина уу!</div>
+        <div class="grid-2">
+          <button class="btn c-blue" onclick="waterAll()">💧 Услах (<span id="waterLeft">5</span>)</button>
+          <button class="btn c-gold" onclick="harvestAll()">🧺 Бүгдийг хураах</button>
+        </div>
+        <div class="grid-2" style="margin-top:6px;">
+          <button class="btn action-btn" style="font-size:11px;" onclick="expandGarden()" id="btnExpand">🏡 Талбай нэмэх (🪙 5)</button>
+          <button class="btn action-btn" style="font-size:11px;" onclick="setTab('prof')">👤 Профайл / Чансаа</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. ALL SEEDS SHOP -->
+    <div id="vSeeds" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="margin:0;font-size:14px;">🌱 Sam's Seed Shop (Бүх 15 үр)</h3>
+          <span class="badge" style="color:#38bdf8;" id="restockTimer">05:00</span>
+        </div>
+        <div id="seedShopList" class="scroll-list"></div>
+      </div>
+    </div>
+
+    <!-- 3. SELL STAND -->
+    <div id="vSell" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="margin:0;font-size:14px;">💰 Steven's Sell Stand</h3>
+          <button class="btn c-gold" onclick="sellAllHarvest()">Бүгдийг зарах</button>
+        </div>
+        <div id="harvestList" class="scroll-list"></div>
+      </div>
+    </div>
+
+    <!-- 4. ALL PETS & GEAR -->
+    <div id="vPets" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 6px 0;font-size:14px;">💦 Gear & Token Exchange</h3>
+        <div class="shop-item">
+          <div><b>💧 Watering Can (+10)</b><br><small style="color:var(--muted);">Ургах хугацаа 2× хурдан</small></div>
+          <button class="btn c-blue" onclick="buyGear('water')">50¢</button>
+        </div>
+        <div class="shop-item">
+          <div><b>🚿 Godly Sprinkler</b><br><small style="color:var(--muted);">Дараагийн тарих ургац 2× том</small></div>
+          <button class="btn c-purple" onclick="buyGear('sprinkler')">5,000¢</button>
+        </div>
+        <div class="shop-item" style="margin-bottom:0;">
+          <div><b>🪙 +1 Garden Token авах</b><br><small style="color:var(--muted);">10,000¢ Sheckles солих</small></div>
+          <button class="btn c-gold" onclick="buyToken()">10K¢</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 6px 0;font-size:14px;">🥚 Raphael's Pet Eggs (Бүх 24 Pet)</h3>
+        <div id="eggShopList" class="scroll-list"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 6px 0;font-size:14px;">🐾 Миний Амьтад (Идэвхтэй 3 хүртэл)</h3>
+        <div id="myPetsList"></div>
+      </div>
+    </div>
+
+    <!-- 5. PROFILE -->
+    <div id="vProf" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 8px 0;font-size:14px;">🔐 Нэр болон Нууц үг солих</h3>
+        <input id="chUser" type="text" placeholder="Шинэ хэрэглэгчийн нэр" />
+        <input id="chPass" type="password" placeholder="Шинэ нууц үг" />
+        <button class="btn c-green" style="width:100%;" onclick="saveCreds()">Хадгалах</button>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px 0;font-size:14px;">🏆 Шилдэг цэцэрлэгчид</h3>
+        <div id="rankList"></div>
+      </div>
+    </div>
+
+    <!-- 6. ADMIN PANEL -->
+    <div id="vAdmin" class="hidden">
+      <div class="card" style="border-color:rgba(239,68,68,0.5);">
+        <h3 style="color:#fca5a5;margin:0 0 8px 0;font-size:14px;">👑 Admin Удирдлага</h3>
+        <select id="admTarget"></select>
+        <div class="row">
+          <input id="admZoos" type="number" placeholder="Sheckles (¢)" />
+          <button class="btn c-gold" style="margin-bottom:7px;" onclick="admMod('zoos')">+ ¢</button>
+        </div>
+        <div class="row">
+          <input id="admTok" type="number" placeholder="Tokens (🪙)" />
+          <button class="btn c-blue" style="margin-bottom:7px;" onclick="admMod('tokens')">+ 🪙</button>
+        </div>
+        <div class="row">
+          <input id="admLuck" type="number" step="0.5" placeholder="Аз (Luck)" />
+          <button class="btn c-purple" style="margin-bottom:7px;" onclick="admMod('luck')">+ Аз</button>
+        </div>
+        <div class="row">
+          <select id="admSeedSel" style="margin-bottom:7px;"></select>
+          <input id="admSeedCnt" type="number" value="5" placeholder="Тоо" />
+        </div>
+        <button class="btn c-green" style="width:100%; margin-bottom:7px;" onclick="admGiveSeed()">🌱 Хүссэн үр өгөх</button>
+        <div class="row">
+          <select id="admPetSel" style="margin-bottom:7px;"></select>
+          <button class="btn c-pink" style="margin-bottom:7px;" onclick="admGivePet()">🐾 Pet өгөх</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:7px;">
+          <button class="btn c-purple" onclick="admGrowInstant()">⚡ Шууд ургуулах</button>
+          <button class="btn action-btn" onclick="admRestock()">🔄 Restock</button>
+        </div>
+        <div class="row">
+          <button class="btn c-blue" style="padding:7px;font-size:11px;" onclick="setWeather('rain')">🌧️ Rain</button>
+          <button class="btn c-gold" style="padding:7px;font-size:11px;" onclick="setWeather('storm')">⚡ Storm</button>
+          <button class="btn action-btn" style="padding:7px;font-size:11px;" onclick="setWeather('frost')">❄️ Frost</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CROPS = {
+  carrot: { id: "carrot", name: "Carrot", rar: "Common", rCol: "#94a3b8", icon: "🥕", color: "#f97316", cost: 10, baseVal: 22, time: 5, chance: 100, minS: 5, maxS: 12 },
+  strawberry: { id: "strawberry", name: "Strawberry", rar: "Common", rCol: "#94a3b8", icon: "🍓", color: "#ef4444", cost: 50, baseVal: 120, time: 8, chance: 90, minS: 3, maxS: 8 },
+  blueberry: { id: "blueberry", name: "Blueberry", rar: "Uncommon", rCol: "#22c55e", icon: "🫐", color: "#3b82f6", cost: 200, baseVal: 500, time: 11, chance: 80, minS: 2, maxS: 6 },
+  tulip: { id: "tulip", name: "Orange Tulip", rar: "Uncommon", rCol: "#22c55e", icon: "🌷", color: "#fb923c", cost: 600, baseVal: 1550, time: 14, chance: 70, minS: 2, maxS: 5 },
+  tomato: { id: "tomato", name: "Tomato", rar: "Rare", rCol: "#38bdf8", icon: "🍅", color: "#dc2626", cost: 1500, baseVal: 4000, time: 17, chance: 60, minS: 1, maxS: 4 },
+  corn: { id: "corn", name: "Corn", rar: "Rare", rCol: "#38bdf8", icon: "🌽", color: "#eab308", cost: 4000, baseVal: 11000, time: 20, chance: 50, minS: 1, maxS: 4 },
+  daffodil: { id: "daffodil", name: "Daffodil", rar: "Rare", rCol: "#38bdf8", icon: "🌼", color: "#fde047", cost: 10000, baseVal: 28000, time: 24, chance: 42, minS: 1, maxS: 3 },
+  watermelon: { id: "watermelon", name: "Watermelon", rar: "Legendary", rCol: "#a855f7", icon: "🍉", color: "#16a34a", cost: 25000, baseVal: 72000, time: 28, chance: 34, minS: 1, maxS: 3 },
+  pumpkin: { id: "pumpkin", name: "Pumpkin", rar: "Legendary", rCol: "#a855f7", icon: "🎃", color: "#ea580c", cost: 65000, baseVal: 190000, time: 32, chance: 28, minS: 1, maxS: 2 },
+  apple: { id: "apple", name: "Apple", rar: "Legendary", rCol: "#a855f7", icon: "🍎", color: "#b91c1c", cost: 160000, baseVal: 480000, time: 36, chance: 22, minS: 1, maxS: 2 },
+  bamboo: { id: "bamboo", name: "Bamboo", rar: "Legendary", rCol: "#a855f7", icon: "🎍", color: "#4ade80", cost: 400000, baseVal: 1250000, time: 40, chance: 18, minS: 1, maxS: 2 },
+  coconut: { id: "coconut", name: "Coconut", rar: "Mythical", rCol: "#ec4899", icon: "🥥", color: "#78350f", cost: 1000000, baseVal: 3200000, time: 45, chance: 14, minS: 1, maxS: 2 },
+  cactus: { id: "cactus", name: "Cactus", rar: "Mythical", rCol: "#ec4899", icon: "🌵", color: "#15803d", cost: 2500000, baseVal: 8200000, time: 50, chance: 11, minS: 1, maxS: 1 },
+  dragonfruit: { id: "dragonfruit", name: "Dragon Fruit", rar: "Mythical", rCol: "#ec4899", icon: "🐉", color: "#db2777", cost: 6500000, baseVal: 22000000, time: 55, chance: 8, minS: 1, maxS: 1 },
+  mango: { id: "mango", name: "Mango", rar: "Mythical", rCol: "#ec4899", icon: "🥭", color: "#f59e0b", cost: 15000000, baseVal: 52000000, time: 60, chance: 6, minS: 1, maxS: 1 },
+  grape: { id: "grape", name: "Grape", rar: "Divine", rCol: "#f43f5e", icon: "🍇", color: "#7e22ce", cost: 40000000, baseVal: 145000000, time: 65, chance: 5, minS: 1, maxS: 1 },
+  mushroom: { id: "mushroom", name: "Mushroom", rar: "Divine", rCol: "#f43f5e", icon: "🍄", color: "#e11d48", cost: 100000000, baseVal: 380000000, time: 70, chance: 4, minS: 1, maxS: 1 },
+  pepper: { id: "pepper", name: "Pepper", rar: "Divine", rCol: "#f43f5e", icon: "🌶️", color: "#dc2626", cost: 250000000, baseVal: 980000000, time: 75, chance: 3, minS: 1, maxS: 1 },
+  cacao: { id: "cacao", name: "Cacao", rar: "Divine", rCol: "#f43f5e", icon: "🍫", color: "#451a03", cost: 600000000, baseVal: 2400000000, time: 80, chance: 2, minS: 1, maxS: 1 },
+  beanstalk: { id: "beanstalk", name: "Beanstalk", rar: "Prismatic", rCol: "#38bdf8", icon: "🌿", color: "#10b981", cost: 1500000000, baseVal: 6500000000, time: 90, chance: 1.5, minS: 1, maxS: 1 },
+  candyblossom: { id: "candyblossom", name: "Candy Blossom", rar: "Prismatic", rCol: "#38bdf8", icon: "🌸", color: "#f472b6", cost: 5000000000, baseVal: 25000000000, time: 100, chance: 1, minS: 1, maxS: 1 }
+};
+
+const PETS = {
+  dog: { id: "dog", name: "🐶 Dog", desc: "+8% ургах хурд", speed: 0.08, val: 0, mut: 1, dupe: 0 },
+  goldenlab: { id: "goldenlab", name: "🐕 Golden Lab", desc: "+12% хурд · +5% үнэ", speed: 0.12, val: 0.05, mut: 1, dupe: 0 },
+  bunny: { id: "bunny", name: "🐰 Bunny", desc: "+10% зарах үнэ", speed: 0, val: 0.10, mut: 1, dupe: 0 },
+  blackbunny: { id: "blackbunny", name: "🐇 Black Bunny", desc: "+15% зарах үнэ", speed: 0, val: 0.15, mut: 1, dupe: 0 },
+  cat: { id: "cat", name: "🐱 Cat", desc: "+18% зарах үнэ", speed: 0, val: 0.18, mut: 1, dupe: 0 },
+  orangetabby: { id: "orangetabby", name: "🐈 Orange Tabby", desc: "+22% зарах үнэ", speed: 0, val: 0.22, mut: 1, dupe: 0 },
+  deer: { id: "deer", name: "🦌 Deer", desc: "10% давхар жимс", speed: 0.05, val: 0, mut: 1, dupe: 0.10 },
+  spotteddeer: { id: "spotteddeer", name: "🦌 Spotted Deer", desc: "15% давхар жимс", speed: 0.08, val: 0, mut: 1, dupe: 0.15 },
+  monkey: { id: "monkey", name: "🐒 Monkey", desc: "+25% зарах үнэ", speed: 0, val: 0.25, mut: 1, dupe: 0 },
+  silvermonkey: { id: "silvermonkey", name: "🦍 Silver Monkey", desc: "+35% зарах үнэ", speed: 0, val: 0.35, mut: 1, dupe: 0 },
+  cow: { id: "cow", name: "🐄 Cow", desc: "+20% ургах хурд", speed: 0.20, val: 0.1, mut: 1, dupe: 0 },
+  pig: { id: "pig", name: "🐷 Pig", desc: "1.5× Gold Mutation", speed: 0, val: 0.1, mut: 1.5, dupe: 0 },
+  seaotter: { id: "seaotter", name: "🦦 Sea Otter", desc: "+25% ургах хурд", speed: 0.25, val: 0, mut: 1, dupe: 0 },
+  turtle: { id: "turtle", name: "🐢 Turtle", desc: "+20% хурд · +20% үнэ", speed: 0.20, val: 0.20, mut: 1, dupe: 0 },
+  polarbear: { id: "polarbear", name: "🐻‍❄️ Polar Bear", desc: "2× Frozen Mutation", speed: 0.1, val: 0.15, mut: 2, dupe: 0 },
+  bee: { id: "bee", name: "🐝 Bee", desc: "+30% ургах хурд", speed: 0.30, val: 0.1, mut: 1, dupe: 0 },
+  honeybee: { id: "honeybee", name: "🍯 Honey Bee", desc: "+35% хурд · +25% үнэ", speed: 0.35, val: 0.25, mut: 1.5, dupe: 0 },
+  petalbee: { id: "petalbee", name: "🌸 Petal Bee", desc: "20% давхар жимс", speed: 0.25, val: 0.2, mut: 1.5, dupe: 0.20 },
+  queenbee: { id: "queenbee", name: "👑 Queen Bee", desc: "+45% хурд · 2.5× Mut", speed: 0.45, val: 0.35, mut: 2.5, dupe: 0.15 },
+  caterpillar: { id: "caterpillar", name: "🐛 Caterpillar", desc: "+28% ургах хурд", speed: 0.28, val: 0, mut: 1, dupe: 0 },
+  snail: { id: "snail", name: "🐌 Snail", desc: "18% давхар жимс", speed: 0.1, val: 0.15, mut: 1, dupe: 0.18 },
+  giantant: { id: "giantant", name: "🐜 Giant Ant", desc: "25% давхар жимс", speed: 0.15, val: 0.2, mut: 1.5, dupe: 0.25 },
+  mantis: { id: "mantis", name: "🦗 Praying Mantis", desc: "3× Gold/Rainbow Mut", speed: 0.2, val: 0.3, mut: 3, dupe: 0 },
+  dragonfly: { id: "dragonfly", name: "🐲 Dragonfly", desc: "4× Rainbow · +50% үнэ", speed: 0.35, val: 0.50, mut: 4, dupe: 0.20 }
+};
+
+const EGGS = [
+  { id: "common", name: "🥚 Common Egg", cost: 250, tok: 0, pool: ["dog", "goldenlab", "bunny"] },
+  { id: "uncommon", name: "🟢 Uncommon Egg", cost: 2500, tok: 0, pool: ["blackbunny", "cat", "deer", "cow"] },
+  { id: "rare", name: "🔵 Rare Egg", cost: 25000, tok: 0, pool: ["orangetabby", "spotteddeer", "monkey", "pig"] },
+  { id: "legendary", name: "🟣 Legendary Egg", cost: 250000, tok: 1, pool: ["silvermonkey", "seaotter", "turtle", "polarbear"] },
+  { id: "bee", name: "🐝 Bee Egg", cost: 2500000, tok: 2, pool: ["bee", "honeybee", "petalbee", "queenbee"] },
+  { id: "bug", name: "🪲 Bug Egg (Mythical)", cost: 25000000, tok: 5, pool: ["caterpillar", "snail", "giantant", "mantis", "dragonfly"] }
+];
+
+let db = JSON.parse(localStorage.getItem("gag_full_copy_v1") || "null") || {
+  users: {
+    "admin": {
+      pass: "admin123", adm: true, zoos: 100000, tokens: 20, luck: 2, water: 20, sprinkler: 2, plotCount: 9,
+      seeds: { carrot: 5, strawberry: 3, candyblossom: 1 },
+      pets: ["dragonfly", "queenbee"], harvest: [], plots: Array(9).fill(null)
+    }
+  },
+  stock: { carrot: 6, strawberry: 4, blueberry: 2, tulip: 1 },
+  nextRestock: Date.now() + 300000,
+  weather: "sunny"
+};
+let curU = localStorage.getItem("gag_full_u") || null;
+
+function save() { localStorage.setItem("gag_full_copy_v1", JSON.stringify(db)); }
+function fmt(n) {
+  if (n >= 1e12) return (n / 1e12).toFixed(2).replace(/\.00$/, "") + "T";
+  if (n >= 1e9) return (n / 1e9).toFixed(2).replace(/\.00$/, "") + "B";
+  if (n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.00$/, "") + "M";
+  if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
+  return Math.floor(n).toLocaleString();
+}
+function showAuth(v) {
+  document.getElementById("loginView").classList.toggle("hidden", v !== "login");
+  document.getElementById("regView").classList.toggle("hidden", v !== "reg");
+}
+function doRegister() {
+  const u = document.getElementById("regUser").value.trim(), p = document.getElementById("regPass").value.trim();
+  if (!u || !p) return alert("Нэр, нууц үгээ бичнэ үү!");
+  if (db.users[u]) return alert("Энэ нэр бүртгэлтэй байна!");
+  db.users[u] = { pass: p, adm: false, zoos: 100, tokens: 0, luck: 1, water: 5, sprinkler: 0, plotCount: 9, seeds: { carrot: 4 }, pets: [], harvest: [], plots: Array(9).fill(null) };
+  save(); curU = u; localStorage.setItem("gag_full_u", u); init();
+}
+function doLogin() {
+  const u = document.getElementById("loginUser").value.trim(), p = document.getElementById("loginPass").value.trim();
+  if (!db.users[u] || db.users[u].pass !== p) return alert("Нэр эсвэл нууц үг буруу!");
+  curU = u; localStorage.setItem("gag_full_u", u); init();
+}
+function doLogout() {
+  curU = null; localStorage.removeItem("gag_full_u");
+  document.getElementById("gameView").classList.add("hidden"); showAuth("login");
+}
+function generateStock() {
+  const st = {};
+  Object.values(CROPS).forEach(c => {
+    st[c.id] = Math.random() * 100 <= c.chance ? Math.floor(Math.random() * (c.maxS - c.minS + 1)) + c.minS : 0;
+  });
+  if (!st.carrot) st.carrot = 5;
+  db.stock = st; db.nextRestock = Date.now() + 300000; save();
+}
+function init() {
+  if (!curU || !db.users[curU]) return;
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("regView").classList.add("hidden");
+  document.getElementById("gameView").classList.remove("hidden");
+  if (!db.nextRestock || Date.now() >= db.nextRestock) generateStock();
+
+  const admS = document.getElementById("admSeedSel");
+  if (admS.options.length === 0) Object.values(CROPS).forEach(c => { const o = document.createElement("option"); o.value = c.id; o.textContent = `${c.icon} ${c.name}`; admS.appendChild(o); });
+  const admP = document.getElementById("admPetSel");
+  if (admP.options.length === 0) Object.values(PETS).forEach(p => { const o = document.createElement("option"); o.value = p.id; o.textContent = p.name; admP.appendChild(o); });
+  render();
+}
+function getPetBonuses(u) {
+  let speed = 0, val = 0, mut = 1, dupe = 0;
+  (u.pets || []).forEach(pid => {
+    const p = PETS[pid];
+    if (p) { speed += p.speed; val += p.val; mut = Math.max(mut, p.mut); dupe += p.dupe; }
+  });
+  return { speed: Math.min(0.8, speed), val, mut, dupe: Math.min(0.75, dupe) };
+}
+function rollCropTraits(u, hasSprinkler) {
+  const pb = getPetBonuses(u);
+  const weight = Number(((0.8 + Math.random() * 2.5) * (hasSprinkler ? 1.8 : 1)).toFixed(1));
+  const r = Math.random() * 100;
+  const luckMult = u.luck * pb.mut * (hasSprinkler ? 1.5 : 1);
+  let mut = { tag: "", mult: 1, color: "#fff" };
+  if (db.weather === "storm" && r < 40) mut = { tag: "⚡ Shocked", mult: 3, color: "#38bdf8" };
+  else if (db.weather === "frost" && r < 40) mut = { tag: "❄️ Frozen", mult: 3, color: "#7dd3fc" };
+  else if (r < 2 * luckMult) mut = { tag: "🌈 Rainbow", mult: 5, color: "#ec4899" };
+  else if (r < 9 * luckMult) mut = { tag: "💎 Celestial", mult: 4, color: "#a855f7" };
+  else if (r < 24 * luckMult) mut = { tag: "✨ Gold", mult: 2, color: "#eab308" };
+  return { weight, mut };
+}
+
+function render() {
+  if (!curU || !db.users[curU]) return;
+  if (Date.now() >= db.nextRestock) generateStock();
+  const u = db.users[curU], pb = getPetBonuses(u);
+  if (!u.plotCount) u.plotCount = 9;
+  while (u.plots.length < u.plotCount) u.plots.push(null);
+
+  document.getElementById("uiName").textContent = curU;
+  document.getElementById("stageUser").textContent = curU;
+  document.getElementById("uiZoos").textContent = fmt(u.zoos) + "¢";
+  document.getElementById("uiTokens").textContent = "🪙 " + (u.tokens || 0);
+  document.getElementById("uiAdm").classList.toggle("hidden", !u.adm);
+  document.getElementById("tAdmin").classList.toggle("hidden", !u.adm);
+  document.getElementById("bagCount").textContent = u.harvest.length;
+  document.getElementById("waterLeft").textContent = u.water || 0;
+  document.getElementById("stagePets").textContent = "🐾 " + ((u.pets || []).map(p => PETS[p]?.name.split(" ")[0]).join(" ") || "0/3");
+
+  const expBtn = document.getElementById("btnExpand");
+  if (u.plotCount >= 18) { expBtn.textContent = "🏡 Талбай дүүрсэн (18)"; expBtn.disabled = true; }
+  else { expBtn.textContent = `🏡 +3 Талбай нэмэх (🪙 5)`; expBtn.disabled = false; }
+
+  const wEl = document.getElementById("uiWeather"), world = document.getElementById("rbxWorld");
+  world.className = "rbx-world" + (db.weather === "rain" ? " rain" : db.weather === "storm" ? " storm" : db.weather === "frost" ? " frost" : "");
+  wEl.textContent = db.weather === "rain" ? "🌧️" : db.weather === "storm" ? "⚡" : db.weather === "frost" ? "❄️" : "☀️";
+
+  const remSec = Math.max(0, Math.ceil((db.nextRestock - Date.now()) / 1000));
+  const tStr = `${String(Math.floor(remSec / 60)).padStart(2, "0")}:${String(remSec % 60).padStart(2, "0")}`;
+  document.getElementById("restockTimer").textContent = "Restock: " + tStr;
+  document.getElementById("hudTimer").textContent = tStr;
+
+  const sel = document.getElementById("activeSeedSel"), prev = sel.value;
+  sel.innerHTML = "";
+  const owned = Object.entries(u.seeds).filter(([_, c]) => c > 0);
+  if (owned.length === 0) {
+    const o = document.createElement("option"); o.value = ""; o.textContent = "Үр алга (Seeds ор)"; sel.appendChild(o);
+  } else {
+    owned.forEach(([id, cnt]) => { const c = CROPS[id], o = document.createElement("option"); o.value = id; o.textContent = `${c.icon} ${c.name} (${cnt})`; sel.appendChild(o); });
+    if (prev && u.seeds[prev] > 0) sel.value = prev;
+  }
+
+  const grid = document.getElementById("gardenGrid"); grid.innerHTML = "";
+  const now = Date.now();
+  u.plots.forEach((p, i) => {
+    const div = document.createElement("div");
+    if (!p) {
+      div.className = "plot";
+      div.innerHTML = `<div style="font-size:16px;opacity:0.4;">➕</div><div class="plot-name" style="color:#d6d3d1;">Тарих</div>`;
+      div.onclick = () => plantSeed(i);
+    } else {
+      const c = CROPS[p.cropId];
+      const rem = Math.max(0, Math.ceil((p.readyAt - now) / 1000));
+      const ready = rem <= 0;
+      div.className = "plot" + (p.watered && !ready ? " wet" : "") + (ready ? " ready" : "");
+      div.innerHTML = `
+        ${p.mut.tag ? `<span class="mut-tag" style="color:${p.mut.color};">${p.mut.tag}</span>` : ""}
+        <div class="crop-3d" style="background:${ready ? c.color : '#15803d'};">${ready ? c.icon : '🌱'}</div>
+        <div class="plot-name">${c.name}</div>
+        <div class="plot-sub">${ready ? `${p.weight}kg` : (p.watered ? "💧" : "") + rem + "с"}</div>`;
+      div.onclick = () => ready ? harvestPlot(i) : waterPlot(i);
+    }
+    grid.appendChild(div);
+  });
+
+  // All 15+ Seeds Shop
+  const shop = document.getElementById("seedShopList"); shop.innerHTML = "";
+  Object.values(CROPS).forEach(c => {
+    const stCnt = db.stock[c.id] || 0;
+    const row = document.createElement("div"); row.className = "shop-item";
+    row.innerHTML = `<div><b>${c.icon} ${c.name}</b> <span class="rarity-tag" style="background:${c.rCol};color:#000;">${c.rar}</span><br>
+      <small style="color:${stCnt > 0 ? '#4ade80' : '#ef4444'};">${stCnt > 0 ? `Stock: ${stCnt} ш · ${c.time}с` : 'NO STOCK'}</small></div>
+      <button class="btn ${stCnt > 0 ? 'c-green' : 'action-btn'}" ${stCnt <= 0 ? 'disabled' : ''} onclick="buySeed('${c.id}')">${fmt(c.cost)}¢</button>`;
+    shop.appendChild(row);
+  });
+
+  // Sell Stand
+  const hList = document.getElementById("harvestList"); hList.innerHTML = "";
+  if (u.harvest.length === 0) hList.innerHTML = `<p style="color:var(--muted); font-size:12px; text-align:center;">Цүнх хоосон байна.</p>`;
+  else {
+    u.harvest.forEach((it, idx) => {
+      const c = CROPS[it.cropId];
+      const price = Math.round(c.baseVal * it.weight * it.mut.mult * (1 + pb.val));
+      const row = document.createElement("div"); row.className = "shop-item";
+      row.innerHTML = `<div><b>${c.icon} ${c.name}</b> <small>(${it.weight}kg)</small> <span style="color:${it.mut.color}; font-size:10px; font-weight:800;">${it.mut.tag}</span></div>
+        <button class="btn c-gold" onclick="sellOne(${idx})">+${fmt(price)}¢</button>`;
+      hList.appendChild(row);
+    });
+  }
+
+  // Eggs & My Pets
+  const eList = document.getElementById("eggShopList"); eList.innerHTML = "";
+  EGGS.forEach(eg => {
+    const row = document.createElement("div"); row.className = "shop-item";
+    const costTxt = eg.tok > 0 ? `${fmt(eg.cost)}¢ + 🪙${eg.tok}` : `${fmt(eg.cost)}¢`;
+    row.innerHTML = `<div><b>${eg.name}</b><br><small style="color:var(--muted);">${eg.pool.map(pid => PETS[pid].name).join(", ")}</small></div>
+      <button class="btn c-purple" onclick="buyEgg('${eg.id}')">${costTxt}</button>`;
+    eList.appendChild(row);
+  });
+
+  const mp = document.getElementById("myPetsList"); mp.innerHTML = "";
+  if ((u.pets || []).length === 0) mp.innerHTML = `<p style="color:var(--muted); font-size:12px;">Тэжээвэр амьтан алга.</p>`;
+  else u.pets.forEach((pid, idx) => {
+    const p = PETS[pid];
+    const row = document.createElement("div"); row.className = "shop-item";
+    row.innerHTML = `<div><b>${p.name}</b> · <small style="color:#4ade80;">${p.desc}</small></div>
+      <button class="btn action-btn" style="padding:4px 8px;font-size:11px;color:#fca5a5;" onclick="removePet(${idx})">Чөлөөлөх</button>`;
+    mp.appendChild(row);
+  });
+
+  // Rank & Admin
+  const rList = document.getElementById("rankList"); rList.innerHTML = "";
+  Object.entries(db.users).sort((a, b) => b[1].zoos - a[1].zoos).forEach(([n, data], i) => {
+    const row = document.createElement("div"); row.className = "shop-item";
+    row.innerHTML = `<b>#${i + 1} ${n}</b><span style="color:#fde047;">${fmt(data.zoos)}¢ · 🪙${data.tokens || 0}</span>`;
+    rList.appendChild(row);
+  });
+  const at = document.getElementById("admTarget"), pv = at.value; at.innerHTML = "";
+  Object.keys(db.users).forEach(k => { const o = document.createElement("option"); o.value = k; o.textContent = k; at.appendChild(o); });
+  at.value = (pv && db.users[pv]) ? pv : curU;
+}
+
+function plantSeed(i) {
+  const u = db.users[curU];
+  if (u.plots[i]) return;
+  const id = document.getElementById("activeSeedSel").value;
+  if (!id || !u.seeds[id] || u.seeds[id] <= 0) { document.getElementById("gardenMsg").textContent = "⚠️ Үр алга! 🌱 Seed Shop дээр дарж үр ав."; return; }
+  u.seeds[id]--;
+  const c = CROPS[id], pb = getPetBonuses(u), useSprink = u.sprinkler > 0;
+  if (useSprink) u.sprinkler--;
+  const growSec = Math.max(2, Math.round(c.time * (1 - pb.speed) * (useSprink ? 0.6 : 1)));
+  const traits = rollCropTraits(u, useSprink);
+  u.plots[i] = { cropId: id, readyAt: Date.now() + growSec * 1000, watered: db.weather === "rain", weight: traits.weight, mut: traits.mut };
+  document.getElementById("gardenMsg").textContent = `🌱 ${c.name} суулгалаа!`;
+  save(); render();
+}
+function waterPlot(i) {
+  const u = db.users[curU], p = u.plots[i];
+  if (!p || p.watered) return;
+  if ((u.water || 0) <= 0) { document.getElementById("gardenMsg").textContent = "⚠️ Ус дууссан! Pets цэснээс Watering Can ав."; return; }
+  u.water--; const rem = p.readyAt - Date.now();
+  if (rem > 0) p.readyAt = Date.now() + Math.floor(rem / 2);
+  p.watered = true; save(); render();
+}
+function waterAll() {
+  const u = db.users[curU], now = Date.now();
+  u.plots.forEach(p => { if (p && !p.watered && p.readyAt > now && (u.water || 0) > 0) { u.water--; p.readyAt = now + Math.floor((p.readyAt - now) / 2); p.watered = true; } });
+  save(); render();
+}
+function harvestPlot(i) {
+  const u = db.users[curU], p = u.plots[i], pb = getPetBonuses(u);
+  if (!p || Date.now() < p.readyAt) return;
+  u.harvest.push({ cropId: p.cropId, weight: p.weight, mut: p.mut });
+  let msg = `🧺 ${CROPS[p.cropId].name} (${p.weight}kg) хураалаа!`;
+  if (Math.random() < pb.dupe) { u.harvest.push({ cropId: p.cropId, weight: p.weight, mut: p.mut }); msg += " (🐾 +1 Давхар жимс!)"; }
+  u.plots[i] = null;
+  document.getElementById("gardenMsg").textContent = msg;
+  save(); render();
+}
+function harvestAll() {
+  const u = db.users[curU], now = Date.now(), pb = getPetBonuses(u); let c = 0;
+  u.plots.forEach((p, i) => {
+    if (p && now >= p.readyAt) {
+      u.harvest.push({ cropId: p.cropId, weight: p.weight, mut: p.mut }); c++;
+      if (Math.random() < pb.dupe) { u.harvest.push({ cropId: p.cropId, weight: p.weight, mut: p.mut }); c++; }
+      u.plots[i] = null;
+    }
+  });
+  if (c > 0) document.getElementById("gardenMsg").textContent = `🧺 Нийт ${c} жимс хураалаа!`;
+  save(); render();
+}
+function expandGarden() {
+  const u = db.users[curU];
+  if (u.plotCount >= 18) return;
+  if ((u.tokens || 0) < 5) return alert("🪙 5 Garden Token хэрэгтэй!");
+  u.tokens -= 5; u.plotCount += 3; save(); render();
+}
+function buySeed(id) {
+  const u = db.users[curU], c = CROPS[id];
+  if ((db.stock[id] || 0) <= 0) return;
+  if (u.zoos < c.cost) return alert("Sheckles хүрэхгүй байна!");
+  u.zoos -= c.cost; db.stock[id]--; u.seeds[id] = (u.seeds[id] || 0) + 1; save(); render();
+}
+function buyGear(type) {
+  const u = db.users[curU];
+  if (type === "water") { if (u.zoos < 50) return alert("Мөнгө хүрэхгүй!"); u.zoos -= 50; u.water = (u.water || 0) + 10; }
+  else { if (u.zoos < 5000) return alert("Мөнгө хүрэхгүй!"); u.zoos -= 5000; u.sprinkler = (u.sprinkler || 0) + 1; }
+  save(); render();
+}
+function buyToken() {
+  const u = db.users[curU];
+  if (u.zoos < 10000) return alert("10,000¢ Sheckles хэрэгтэй!");
+  u.zoos -= 10000; u.tokens = (u.tokens || 0) + 1; save(); render();
+}
+function buyEgg(eggId) {
+  const u = db.users[curU], eg = EGGS.find(e => e.id === eggId);
+  if (!eg) return;
+  if (u.zoos < eg.cost || (u.tokens || 0) < eg.tok) return alert("Sheckles эсвэл Token хүрэхгүй байна!");
+  u.zoos -= eg.cost; u.tokens = (u.tokens || 0) - eg.tok;
+  const petId = eg.pool[Math.floor(Math.random() * eg.pool.length)];
+  if (!u.pets) u.pets = [];
+  if (u.pets.length >= 3) u.pets.shift();
+  u.pets.push(petId); save(); render();
+  alert(`🥚 Өндөг хагарч ${PETS[petId].name} (${PETS[petId].desc}) гарлаа!`);
+}
+function removePet(idx) { db.users[curU].pets.splice(idx, 1); save(); render(); }
