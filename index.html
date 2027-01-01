@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>GROW A GARDEN 3D</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif;user-select:none;-webkit-user-select:none}
+body,html{width:100%;height:100%;overflow:hidden;background:#54a0ff}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1}
+#portal{position:fixed;inset:0;background:rgba(15,23,42,.95);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+.p-box{background:#fff;width:100%;max-width:380px;border-radius:24px;padding:26px;text-align:center;border:4px solid #4cd137}
+.p-tabs{display:flex;background:#f1f2f6;padding:4px;border-radius:12px;margin:12px 0}
+.p-tab{flex:1;padding:9px;border:none;background:transparent;border-radius:9px;font-weight:800;cursor:pointer}
+.p-tab.active{background:#fff;color:#27ae60;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.p-inp{width:100%;padding:12px;border:2px solid #dcdde1;border-radius:12px;margin-bottom:10px;font-size:1rem;outline:none}
+.p-btn{width:100%;padding:13px;background:#4cd137;color:#fff;border:none;border-radius:12px;font-size:1.05rem;font-weight:900;cursor:pointer}
+.p-err{color:#e84118;font-size:.85rem;font-weight:700;margin-top:8px}
+.hud{position:fixed;top:10px;left:10px;right:10px;z-index:20;display:flex;justify-content:space-between;pointer-events:none;flex-wrap:wrap;gap:6px}
+.hud-g{display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto;align-items:center}
+.chip{background:rgba(255,255,255,.94);padding:6px 12px;border-radius:20px;font-weight:900;font-size:.82rem;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.btn-ui{border:none;padding:6px 12px;border-radius:20px;font-weight:900;font-size:.8rem;cursor:pointer;color:#fff}
+.hotbar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:20;display:flex;gap:5px;background:rgba(15,23,42,.85);padding:6px;border-radius:16px;max-width:94vw;overflow-x:auto}
+.slot{min-width:52px;height:52px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:.62rem;font-weight:800;cursor:pointer;position:relative}
+.slot.active{border-color:#4cd137;background:rgba(76,209,55,.35);transform:translateY(-3px)}
+.slot-cnt{position:absolute;top:2px;right:4px;font-size:.65rem;color:#fbc531}
+#joyZone{position:fixed;bottom:85px;left:20px;width:110px;height:110px;background:rgba(255,255,255,.25);border:3px solid rgba(255,255,255,.6);border-radius:50%;z-index:25;touch-action:none}
+#joyStick{position:absolute;top:50%;left:50%;width:46px;height:46px;background:#fff;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 4px 10px rgba(0,0,0,.3)}
+#actionBtn{position:fixed;bottom:90px;right:20px;width:90px;height:90px;border-radius:50%;background:#27ae60;border:4px solid #fff;color:#fff;font-weight:900;font-size:.8rem;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:50;display:none;align-items:center;justify-content:center;padding:15px}
+.modal-win{background:#fff;width:100%;max-width:480px;border-radius:20px;padding:18px;max-height:80vh;overflow-y:auto}
+.m-head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #f1f2f6;padding-bottom:8px;margin-bottom:10px}
+.i-row{display:flex;justify-content:space-between;align-items:center;padding:9px;border:2px solid #f1f2f6;border-radius:11px;margin-bottom:7px}
+.buy-btn{background:#27ae60;color:#fff;border:none;padding:7px 12px;border-radius:9px;font-weight:800;cursor:pointer}
+.adm-win{background:#1e272e;color:#fff;border:3px solid #fbc531}
+.adm-inp{width:100%;padding:8px;border-radius:8px;border:1px solid #57606f;background:#2f3640;color:#fff;margin:5px 0}
+.adm-act{width:100%;padding:9px;border:none;border-radius:8px;font-weight:800;color:#fff;cursor:pointer;margin-top:4px}
+#toasts{position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:9000;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:rgba(15,23,42,.92);color:#fff;padding:7px 15px;border-radius:18px;font-weight:800;font-size:.82rem;border:2px solid #4cd137}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="portal">
+<div class="p-box">
+<h2 style="color:#27ae60;font-weight:900">🌻 GROW A GARDEN 3D</h2>
+<p style="color:#7f8fa6;font-size:.85rem;margin-top:4px">Бүртгүүлээд 3D цэцэрлэгт ороорой</p>
+<div class="p-tabs">
+<button class="p-tab active" id="mLogin" onclick="setMode('login')">🔑 Нэвтрэх</button>
+<button class="p-tab" id="mReg" onclick="setMode('register')">📝 Бүртгүүлэх</button>
+</div>
+<input type="text" id="uName" class="p-inp" placeholder="Тоглогчийн нэр">
+<input type="password" id="uPass" class="p-inp" placeholder="Нууц үг">
+<button class="p-btn" id="pSubmit" onclick="doAuth()">🚀 Тоглоомд орох</button>
+<div class="p-err" id="pErr"></div>
+</div>
+</div>
+
+<div class="hud">
+<div class="hud-g">
+<span class="chip">👤 <span id="hUser"></span></span>
+<span class="chip" style="color:#27ae60">¢ <span id="hSheck">0</span></span>
+<span class="chip" style="color:#e67e22">🪙 <span id="hTok">0</span></span>
+<span class="chip" id="hWeath" style="background:#2f3640;color:#fff">☀️ Нартай</span>
+</div>
+<div class="hud-g">
+<button class="btn-ui" style="background:#3498db" onclick="openModal('bagModal')">🎒 Цүнх (<span id="bagCnt">0</span>)</button>
+<button class="btn-ui" style="background:#9b59b6" onclick="openModal('petModal')">🐾 Амьтад</button>
+<button class="btn-ui" id="btnAdm" style="background:#e84118;border:2px solid #fbc531;display:none" onclick="openModal('admModal')">👑 OWNER</button>
+<button class="btn-ui" style="background:#2f3640" onclick="logout()">🚪</button>
+</div>
+</div>
+
+<div class="hotbar" id="hotbar"></div>
+<div id="joyZone"><div id="joyStick"></div></div>
+<button id="actionBtn" onclick="triggerAction()"><span id="actIco" style="font-size:1.6rem">👣</span><span id="actTxt">Алхах</span></button>
+
+<div class="modal-bg" id="shopModal"><div class="modal-win"><div class="m-head"><h3 id="shopTitle">Дэлгүүр</h3><button class="buy-btn" style="background:#e74c3c" onclick="closeModals()">✖</button></div><div id="shopBody"></div></div></div>
+<div class="modal-bg" id="bagModal"><div class="modal-win"><div class="m-head"><h3>🎒 Миний Цүнх</h3><button class="buy-btn" style="background:#e74c3c" onclick="closeModals()">✖</button></div><p style="font-size:.8rem;color:#64748b;margin-bottom:8px">Зарахын тулд <strong>💰 Шар лангуу</strong> руу алхаж очоорой!</p><div id="bagBody"></div></div></div>
+<div class="modal-bg" id="petModal"><div class="modal-win"><div class="m-head"><h3>🐾 Амьтад</h3><button class="buy-btn" style="background:#e74c3c" onclick="closeModals()">✖</button></div><div id="petBody"></div></div></div>
+
+<div class="modal-bg" id="admModal"><div class="modal-win adm-win">
+<div class="m-head" style="border-color:#485460"><h3 style="color:#fbc531">👑 OWNER ADMIN PANEL</h3><button class="buy-btn" style="background:#e84118" onclick="closeModals()">✖</button></div>
+<input type="number" id="admSheck" class="adm-inp" placeholder="Sheckles дүн (жнь: 500000)">
+<button class="adm-act" style="background:#27ae60" onclick="admGive('sheck')">+ Sheckles өгөх</button>
+<input type="number" id="admTok" class="adm-inp" placeholder="Tokens дүн (жнь: 100)">
+<button class="adm-act" style="background:#e67e22" onclick="admGive('tok')">+ Tokens өгөх</button>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
+<button class="adm-act" style="background:#3498db" onclick="admWeather('sunny')">☀️ Нартай</button>
+<button class="adm-act" style="background:#2980b9" onclick="admWeather('rain')">🌧️ Бороотой</button>
+<button class="adm-act" style="background:#8c7ae6" onclick="admWeather('storm')">⚡ Аянгатай</button>
+<button class="adm-act" style="background:#e84393" onclick="admWeather('rainbow')">🌈 Солонготой</button>
+</div>
+<button class="adm-act" style="background:#d35400;margin-top:8px" onclick="admGrowAll()">⚡ Бүгдийг шууд ургуулах</button>
+<button class="adm-act" style="background:#9b59b6" onclick="admRainbowAll()">🌈 Бүгдийг Rainbow болгох</button>
+<button class="adm-act" style="background:#f39c12" onclick="admSpawnDragon()">🐲 Галт Луу авах</button>
+</div></div>
+
+<div id="toasts"></div>
+
+<script>
+const OWNER={u:"owner",p:"garden2027"};
+const ITEMS=[
+{id:"water",type:"tool",name:"Услах",icon:"🚿",cost:0,cur:"sheck"},
+{id:"shovel",type:"tool",name:"Хүрз",icon:"⛏️",cost:0,cur:"sheck"},
+{id:"carrot",type:"seed",name:"Лууван",icon:"🥕",cost:10,cur:"sheck",sell:28,sec:6,col:"#e67e22"},
+{id:"strawberry",type:"seed",name:"Гүзээлзгэнэ",icon:"🍓",cost:40,cur:"sheck",sell:95,sec:10,col:"#e74c3c"},
+{id:"corn",type:"seed",name:"Эрдэнэ шиш",icon:"🌽",cost:200,cur:"sheck",sell:480,sec:18,col:"#f1c40f"},
+{id:"watermelon",type:"seed",name:"Тарвас",icon:"🍉",cost:1000,cur:"sheck",sell:2500,sec:28,col:"#2ecc71"},
+{id:"appleTree",type:"tree",name:"Алимны Мод",icon:"🍎",cost:600,cur:"sheck",sell:380,sec:14,col:"#c0392b"},
+{id:"mangoTree",type:"tree",name:"Манго Мод",icon:"🥭",cost:5000,cur:"sheck",sell:3200,sec:25,col:"#f39c12"},
+{id:"candyBlossom",type:"tree",name:"Candy Blossom",icon:"🌸",cost:25,cur:"tok",sell:180000,sec:45,col:"#ff79c6"}
+];
+const EGGS=[
+{id:"egg1",name:"Common Egg (Нохой/Туулай/Зөгий)",icon:"🥚",cost:300,cur:"sheck",pool:["dog","rabbit","bee"]},
+{id:"egg2",name:"Mythical Egg (Луу/Ганц эвэрт)",icon:"🔮",cost:15,cur:"tok",pool:["dragon","unicorn"]}
+];
+const PET_INFO={
+dog:{name:"Нохой",icon:"🐕",col:"#d35400",spd:.1,sell:.15},
+rabbit:{name:"Туулай",icon:"🐇",col:"#ecf0f1",spd:.25,sell:.05},
+bee:{name:"Зөгий",icon:"🐝",col:"#f1c40f",spd:.2,sell:.15},
+dragon:{name:"Галт Луу",icon:"🐲",col:"#c0392b",spd:.5,sell:.6},
+unicorn:{name:"Ганц Эвэрт",icon:"🦄",col:"#ff9ff3",spd:.45,sell:.55}
+};
+
+let mode="login",me=null,selectedSlot="carrot",curWeather="sunny",nearTarget=null;
+let player={x:0,y:2,dir:0,walk:0};
+let petTrail=[{x:-1,y:2.5},{x:-1.5,y:3},{x:-2,y:3.5}];
+
+function getDB(){return JSON.parse(localStorage.getItem("gag_iso_db")||"{}")}
+function saveDB(db){localStorage.setItem("gag_iso_db",JSON.stringify(db))}
+function myAcc(){return getDB()[me]}
+function saveMe(acc){const db=getDB();db[me]=acc;saveDB(db)}
+function makeAcc(u,p,isOwn){
+return{u,p,isOwn,sheck:isOwn?1000000:120,tok:isOwn?500:5,inv:{carrot:3,strawberry:1},plots:Array.from({length:12},()=>({id:null,prog:0,mut:"none",kg:1})),bag:[],pets:[]}
+}
+function setMode(m){
+mode=m;document.getElementById("mLogin").classList.toggle("active",m==="login");
+document.getElementById("mReg").classList.toggle("active",m==="register");
+document.getElementById("pSubmit").innerText=m==="login"?"🚀 Тоглоомд орох":"✨ Бүртгүүлэх";
+}
+function doAuth(){
+const u=document.getElementById("uName").value.trim(),p=document.getElementById("uPass").value.trim(),err=document.getElementById("pErr");
+if(!u||!p)return err.innerText="Нэр, нууц үгээ оруулна уу!";
+const db=getDB();
+if(u.toLowerCase()===OWNER.u&&p===OWNER.p){
+if(!db[OWNER.u]){db[OWNER.u]=makeAcc(OWNER.u,OWNER.p,true);saveDB(db)}
+return enterGame(OWNER.u);
+}
+if(mode==="register"){
+if(u.toLowerCase()===OWNER.u||db[u])return err.innerText="Энэ нэр ашиглах боломжгүй!";
+db[u]=makeAcc(u,p,false);saveDB(db);enterGame(u);
+}else{
+if(!db[u]||db[u].p!==p)return err.innerText="Нэр эсвэл нууц үг буруу!";
+enterGame(u);
+}
+}
+function enterGame(u){
+me=u;localStorage.setItem("gag_iso_s",u);document.getElementById("portal").style.display="none";
+const acc=myAcc();document.getElementById("hUser").innerText=acc.u+(acc.isOwn?" 👑":"");
+document.getElementById("btnAdm").style.display=acc.isOwn?"inline-block":"none";
+updateUI();toast(`🌱 Тавтай морил, ${acc.u}! Joystick-оор алхаарай.`);
+}
+function logout(){localStorage.removeItem("gag_iso_s");me=null;document.getElementById("portal").style.display="flex"}
+
+/* 3D ISOMETRIC ENGINE (PURE CANVAS - 0 EXTERNAL LINKS) */
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+function resize(){cv.width=window.innerWidth;cv.height=window.innerHeight}
+window.addEventListener("resize",resize);resize();
+
+const STALLS=[
+{id:"seed",x:-4.5,y:-4.5,top:"#2ecc71",side:"#27ae60",txt:"🌱 ҮР & МОД"},
+{id:"sell",x:0,y:-5.5,top:"#f1c40f",side:"#f39c12",txt:"💰 ЗАРАХ"},
+{id:"egg",x:4.5,y:-4.5,top:"#a55eea",side:"#8854d0",txt:"🥚 ӨНДӨГ"}
+];
+const PLOTS=[];
+for(let r=0;r<3;r++)for(let c=0;c<4;c++)PLOTS.push({x:-2.25+c*1.5,y:1.5+r*1.5});
+
+function iso(wx,wy,wz){
+const ox=wx-player.x,oy=wy-player.y;
+const sx=cv.width/2+(ox-oy)*44;
+const sy=cv.height/2+(ox+oy)*24-wz*36;
+return{x:sx,y:sy};
+}
+
+function drawBox3D(wx,wy,wz,w,d,h,cTop,cLeft,cRight){
+const p0=iso(wx-w/2,wy-d/2,wz+h),p1=iso(wx+w/2,wy-d/2,wz+h),p2=iso(wx+w/2,wy+d/2,wz+h),p3=iso(wx-w/2,wy+d/2,wz+h);
+const b1=iso(wx+w/2,wy-d/2,wz),b2=iso(wx+w/2,wy+d/2,wz),b3=iso(wx-w/2,wy+d/2,wz);
+ctx.beginPath();ctx.moveTo(p3.x,p3.y);ctx.lineTo(p2.x,p2.y);ctx.lineTo(b2.x,b2.y);ctx.lineTo(b3.x,b3.y);ctx.closePath();ctx.fillStyle=cLeft;ctx.fill();
+ctx.beginPath();ctx.moveTo(p2.x,p2.y);ctx.lineTo(p1.x,p1.y);ctx.lineTo(b1.x,b1.y);ctx.lineTo(b2.x,b2.y);ctx.closePath();ctx.fillStyle=cRight;ctx.fill();
+ctx.beginPath();ctx.moveTo(p0.x,p0.y);ctx.lineTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.lineTo(p3.x,p3.y);ctx.closePath();ctx.fillStyle=cTop;ctx.fill();
+}
+
+function drawAvatar3D(wx,wy,shirt,skin,walkPhase,bob){
+const swing=Math.sin(walkPhase)*0.18;
+drawBox3D(wx-0.12,wy+swing,0,0.2,0.2,0.45,"#34495e","#2c3e50","#1a252f");
+drawBox3D(wx+0.12,wy-swing,0,0.2,0.2,0.45,"#34495e","#2c3e50","#1a252f");
+drawBox3D(wx,wy,0.45+bob,0.48,0.28,0.55,shirt,shirt,"#222");
+drawBox3D(wx-0.34,wy-swing,0.48+bob,0.18,0.2,0.48,skin,skin,"#d4ac0d");
+drawBox3D(wx+0.34,wy+swing,0.48+bob,0.18,0.2,0.48,skin,skin,"#d4ac0d");
+drawBox3D(wx,wy,1.02+bob,0.4,0.4,0.4,skin,skin,"#d4ac0d");
+}
+
+function renderWorld(){
+const skyCols={sunny:"#54a0ff",rain:"#34495e",storm:"#1e272e",rainbow:"#ff9ff3"};
+ctx.fillStyle=skyCols[curWeather]||"#54a0ff";
+ctx.fillRect(0,0,cv.width,cv.height);
+
+// Зүлэг & Зам
+drawBox3D(0,0,-0.4,16,16,0.4,"#4cd137","#44bd32","#386641");
+drawBox3D(0,-2.2,0.01,2.2,6.5,0.04,"#dcdde1","#bdc3c7","#95a5a6");
+drawBox3D(0,-4.5,0.01,11,2.0,0.04,"#dcdde1","#bdc3c7","#95a5a6");
+
+const drawables=[];
+
+// 1. Хөрс ба Ургамал
+const acc=me?myAcc():null;
+PLOTS.forEach((pt,i)=>{
+drawables.push({depth:pt.x+pt.y,fn:()=>{
+drawBox3D(pt.x,pt.y,0,1.25,1.25,0.14,"#795548","#5d4037","#4e342e");
+if(!acc)return;
+const p=acc.plots[i];
+if(p&&p.id){
+const m=ITEMS.find(x=>x.id===p.id);
+const pct=Math.min(1,p.prog/m.sec);
+let cTop=m.col,cSide=m.col;
+if(p.mut==="golden"){cTop="#f1c40f";cSide="#f39c12"}
+if(p.mut==="shocked"){cTop="#00cec9";cSide="#00a8ff"}
+if(p.mut==="rainbow"){const h=(Date.now()*0.15)%360;cTop=`hsl(${h},90%,60%)`;cSide=`hsl(${(h+40)%360},90%,45%)`}
+
+if(m.type==="tree"){
+drawBox3D(pt.x,pt.y,0.14,0.25,0.25,0.9,"#6d4c41","#5d4037","#3e2723");
+drawBox3D(pt.x,pt.y,1.0,0.95,0.95,0.75,"#2ecc71","#27ae60","#1e8449");
+if(pct>0.2){const fs=0.15+pct*0.25;drawBox3D(pt.x+0.3,pt.y+0.3,1.1,fs,fs,fs,cTop,cSide,cSide)}
+}else{
+const sz=0.25+pct*0.6;
+drawBox3D(pt.x,pt.y,0.14,sz,sz,sz,cTop,cSide,cSide);
+}
+const sp=iso(pt.x,pt.y,m.type==="tree"?1.95:1.1);
+ctx.font="bold 18px sans-serif";ctx.textAlign="center";
+ctx.fillText(pct>=1?m.icon:"🌱",sp.x,sp.y);
+if(p.mut!=="none"){ctx.font="bold 10px sans-serif";ctx.fillStyle="#fff";ctx.fillText(p.mut.toUpperCase(),sp.x,sp.y-18)}
+}
+}});
+});
+
+// 2. Дэлгүүрийн 3D лангуунууд
+STALLS.forEach(st=>{
+drawables.push({depth:st.x+st.y,fn:()=>{
+drawBox3D(st.x,st.y+0.35,0,1.9,0.7,0.55,"#8e6e53","#6d4c41","#4e342e");
+drawBox3D(st.x-0.8,st.y-0.3,0,0.15,0.15,1.5,"#5d4037","#3e2723","#3e2723");
+drawBox3D(st.x+0.8,st.y-0.3,0,0.15,0.15,1.5,"#5d4037","#3e2723","#3e2723");
+drawAvatar3D(st.x,st.y-0.15,st.top,"#f1c40f",0,0);
+drawBox3D(st.x,st.y,1.5,2.1,1.3,0.28,st.top,st.side,st.side);
+const sp=iso(st.x,st.y,2.1);
+ctx.fillStyle="rgba(0,0,0,.75)";ctx.fillRect(sp.x-55,sp.y-16,110,22);
+ctx.fillStyle="#fff";ctx.font="bold 12px sans-serif";ctx.textAlign="center";ctx.fillText(st.txt,sp.x,sp.y-1);
+}});
+});
+
+// 3. Тоглогч (Roblox дүр)
+drawables.push({depth:player.x+player.y,fn:()=>{
+const bob=Math.abs(Math.sin(player.walk))*0.06;
+drawAvatar3D(player.x,player.y,"#3498db","#ffeaa7",player.walk,bob);
+if(acc){
+const sp=iso(player.x,player.y,1.65);
+ctx.fillStyle="#fff";ctx.font="bold 12px sans-serif";ctx.textAlign="center";
+ctx.fillText(acc.u+(acc.isOwn?" 👑":""),sp.x,sp.y);
+}
+}});
+
+// 4. Дагадаг 3D Амьтад
+if(acc){
+acc.pets.filter(p=>p.eq).forEach((p,idx)=>{
+const pt=petTrail[idx];
+const info=PET_INFO[p.type];
+drawables.push({depth:pt.x+pt.y,fn:()=>{
+const hop=Math.abs(Math.sin(Date.now()*0.007+idx))*0.2;
+drawBox3D(pt.x,pt.y,hop,0.38,0.38,0.38,info.col,info.col,"#222");
+const sp=iso(pt.x,pt.y,0.65+hop);
+ctx.font="16px sans-serif";ctx.textAlign="center";ctx.fillText(info.icon,sp.x,sp.y);
+}});
+});
+}
+
+// Алслалтаар эрэмбэлж зурах (Depth Sorting)
+drawables.sort((a,b)=>a.depth-b.depth).forEach(d=>d.fn());
+}
+
+/* ХӨДӨЛГӨӨН БА JOYSTICK */
+let moveVec={x:0,y:0},keys={},joyActive=false;
+window.addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.key===" "||e.key.toLowerCase()==="e")triggerAction()});
+window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+const joyZone=document.getElementById("joyZone"),joyStick=document.getElementById("joyStick");
+function handleJoy(e){
+e.preventDefault();const t=e.touches?e.touches[0]:e,rect=joyZone.getBoundingClientRect();
+const dx=t.clientX-(rect.left+rect.width/2),dy=t.clientY-(rect.top+rect.height/2);
+const dist=Math.min(36,Math.hypot(dx,dy)),ang=Math.atan2(dy,dx);
+joyStick.style.transform=`translate(calc(-50% + ${Math.cos(ang)*dist}px),calc(-50% + ${Math.sin(ang)*dist}px))`;
+const sx=(Math.cos(ang)*dist)/36,sy=(Math.sin(ang)*dist)/36;
+moveVec={x:sx*0.7+sy*0.7,y:sy*0.7-sx*0.7};
+}
+joyZone.addEventListener("touchstart",e=>{joyActive=true;handleJoy(e)});
+joyZone.addEventListener("touchmove",e=>{if(joyActive)handleJoy(e)});
+joyZone.addEventListener("touchend",()=>{joyActive=false;joyStick.style.transform="translate(-50%,-50%)";moveVec={x:0,y:0}});
+
+function checkProximity(){
+const ico=document.getElementById("actIco"),txt=document.getElementById("actTxt"),btn=document.getElementById("actionBtn");
+for(const st of STALLS){
+if(Math.hypot(player.x-st.x,player.y-st.y)<1.7){
+nearTarget={type:st.id};
+if(st.id==="seed"){ico.innerText="🛒";txt.innerText="Дэлгүүр";btn.style.background="#27ae60"}
+if(st.id==="sell"){ico.innerText="💰";txt.innerText="Зарах";btn.style.background="#e67e22"}
+if(st.id==="egg"){ico.innerText="🥚";txt.innerText="Өндөг";btn.style.background="#8e44ad"}
+return;
+}
+}
+let cIdx=-1,mDist=1.1;
+PLOTS.forEach((pt,i)=>{const d=Math.hypot(player.x-pt.x,player.y-pt.y);if(d<mDist){mDist=d;cIdx=i}});
+if(cIdx!==-1){
+nearTarget={type:"plot",index:cIdx};const acc=myAcc(),p=acc?acc.plots[cIdx]:null;
+if(p&&p.id&&p.prog>=ITEMS.find(x=>x.id===p.id).sec){ico.innerText="🌾";txt.innerText="Хураах!";btn.style.background="#d35400";return}
+const h=ITEMS.find(x=>x.id===selectedSlot);ico.innerText=h.icon;txt.innerText=h.name;btn.style.background="#27ae60";return;
+}
+nearTarget=null;ico.innerText="👣";txt.innerText="Алхах";btn.style.background="#64748b";
+}
+
+function triggerAction(){
+if(!me||!nearTarget)return;const acc=myAcc();
+if(nearTarget.type==="seed")return openSeedShop();
+if(nearTarget.type==="egg")return openEggShop();
+if(nearTarget.type==="sell"){
+if(!acc.bag.length)return toast("🎒 Цүнх хоосон байна!");
+let sum=0;acc.bag.forEach(b=>sum+=b.price);acc.sheck+=sum;acc.bag=[];saveMe(acc);updateUI();
+return toast(`💰 +${sum.toLocaleString()} Sheckles авлаа!`);
+}
+if(nearTarget.type==="plot"){
+const p=acc.plots[nearTarget.index];
+if(p.id){
+const m=ITEMS.find(x=>x.id===p.id);
+if(p.prog>=m.sec){
+const mult=p.mut==="rainbow"?25:(p.mut==="golden"?15:(p.mut==="shocked"?10:1));
+let pb=0;acc.pets.filter(x=>x.eq).forEach(pt=>pb+=PET_INFO[pt.type].sell);
+const price=Math.round(m.sell*p.kg*mult*(1+pb));
+acc.bag.push({name:m.name,icon:m.icon,mut:p.mut,price});
+if(p.mut!=="none"){acc.tok+=1;toast("🪙 Мутацитай ургац +1 Token!")}else toast(`🌾 ${m.name} цүнхэнд орлоо!`);
+if(m.type==="tree"){p.prog=0;p.mut=Math.random()<.1?"golden":"none"}else{p.id=null;p.prog=0;p.mut="none"}
+saveMe(acc);updateUI();return;
+}
+}
+if(selectedSlot==="water"){if(!p.id)return toast("Ургамал алга!");p.prog+=3;saveMe(acc);return toast("🚿 +3 сек!")}
+if(selectedSlot==="shovel"){if(!p.id)return toast("Ухах зүйл алга!");p.id=null;p.prog=0;p.mut="none";saveMe(acc);return toast("⛏️ Цэвэрлэлээ!")}
+if(!p.id){
+if((acc.inv[selectedSlot]||0)<=0)return toast("❌ Үр дууссан! Ногоон лангуунаас авна уу.");
+acc.inv[selectedSlot]--;p.id=selectedSlot;p.prog=0;p.kg=Number((.9+Math.random()*1.3).toFixed(2));
+const r=Math.random();p.mut=r<.05?"rainbow":(r<.14?"golden":"none");
+saveMe(acc);updateUI();
+}
+}
+}
+
+function openModal(id){document.getElementById(id).style.display="flex";if(id==="bagModal")renderBag();if(id==="petModal")renderPets()}
+function closeModals(){document.querySelectorAll(".modal-bg").forEach(m=>m.style.display="none")}
+function openSeedShop(){
+document.getElementById("shopTitle").innerText="🌱 Үр & Модны Дэлгүүр";const b=document.getElementById("shopBody");b.innerHTML="";
+ITEMS.filter(x=>x.type!=="tool").forEach(it=>{
+b.innerHTML+=`<div class="i-row"><div><strong>${it.icon} ${it.name}</strong><div style="font-size:.75rem;color:#64748b">${it.sec}с | ¢${it.sell.toLocaleString()}</div></div>
+<button class="buy-btn" style="background:${it.cur==='tok'?'#e67e22':'#27ae60'}" onclick="buySeed('${it.id}')">${it.cur==='tok'?'🪙':'¢'}${it.cost}</button></div>`;
+});openModal("shopModal");
+}
+function buySeed(id){
+const acc=myAcc(),it=ITEMS.find(x=>x.id===id);
+if(it.cur==="sheck"){if(acc.sheck<it.cost)return toast("❌ Sheckles дутуу!");acc.sheck-=it.cost}
+else{if(acc.tok<it.cost)return toast("❌ Tokens дутуу!");acc.tok-=it.cost}
+acc.inv[id]=(acc.inv[id]||0)+1;selectedSlot=id;saveMe(acc);updateUI();toast(`✅ ${it.name} авлаа!`);
+}
+function openEggShop(){
+document.getElementById("shopTitle").innerText="🥚 Өндөгний Дэлгүүр";const b=document.getElementById("shopBody");b.innerHTML="";
+EGGS.forEach(eg=>{
+b.innerHTML+=`<div class="i-row"><div><strong>${eg.icon} ${eg.name}</strong></div>
+<button class="buy-btn" style="background:${eg.cur==='tok'?'#e67e22':'#27ae60'}" onclick="buyEgg('${eg.id}')">${eg.cur==='tok'?'🪙':'¢'}${eg.cost}</button></div>`;
+});openModal("shopModal");
+}
+function buyEgg(eid){
+const acc=myAcc(),eg=EGGS.find(x=>x.id===eid);
+if(eg.cur==="sheck"){if(acc.sheck<eg.cost)return toast("❌ Sheckles дутуу!");acc.sheck-=eg.cost}
+else{if(acc.tok<eg.cost)return toast("❌ Tokens дутуу!");acc.tok-=eg.cost}
+const pk=eg.pool[Math.floor(Math.random()*eg.pool.length)];
+acc.pets.push({uid:Date.now(),type:pk,eq:acc.pets.filter(x=>x.eq).length<3});
+saveMe(acc);updateUI();toast(`🎉 ${PET_INFO[pk].icon} ${PET_INFO[pk].name} гарлаа!`);
+}
+function renderBag(){
+const acc=myAcc(),b=document.getElementById("bagBody");
+b.innerHTML=acc.bag.length?"":"<p style='text-align:center;color:#94a3b8'>Хоосон байна.</p>";
+acc.bag.forEach(x=>b.innerHTML+=`<div class="i-row"><strong>${x.icon} ${x.name} (${x.mut})</strong><strong style="color:#27ae60">¢${x.price.toLocaleString()}</strong></div>`);
+}
+function renderPets(){
+const acc=myAcc(),b=document.getElementById("petBody");
+b.innerHTML=acc.pets.length?"":"<p style='text-align:center;color:#94a3b8'>Амьтан алга.</p>";
+acc.pets.forEach(p=>{const info=PET_INFO[p.type];b.innerHTML+=`<div class="i-row"><strong>${info.icon} ${info.name}</strong><button class="buy-btn" style="background:${p.eq?'#27ae60':'#95a5a6'}" onclick="togPet(${p.uid})">${p.eq?'Дагуулсан':'Сонгох'}</button></div>`});
+}
+function togPet(uid){
+const acc=myAcc(),p=acc.pets.find(x=>x.uid===uid);
+if(!p.eq&&acc.pets.filter(x=>x.eq).length>=3)return toast("Хамгийн ихдээ 3 амьтан!");
+p.eq=!p.eq;saveMe(acc);renderPets();
+}
+
+function admGive(t){const acc=myAcc();if(t==="sheck")acc.sheck+=parseInt(document.getElementById("admSheck").value)||0;else acc.tok+=parseInt(document.getElementById("admTok").value)||0;saveMe(acc);updateUI();toast("👑 Олголоо!")}
+function admWeather(w){curWeather=w;document.getElementById("hWeath").innerText=w.toUpperCase()}
+function admGrowAll(){const acc=myAcc();acc.plots.forEach(p=>{if(p.id)p.prog=ITEMS.find(x=>x.id===p.id).sec});saveMe(acc);toast("⚡ Бүгд ургалаа!")}
+function admRainbowAll(){const acc=myAcc();acc.plots.forEach(p=>{if(p.id)p.mut="rainbow"});saveMe(acc);toast("🌈 Бүгд Rainbow боллоо!")}
+function admSpawnDragon(){const acc=myAcc();acc.pets.push({uid:Date.now(),type:"dragon",eq:acc.pets.filter(x=>x.eq).length<3});saveMe(acc);toast("🐲 Галт Луу авлаа!")}
+
+function updateUI(){
+const acc=myAcc();if(!acc)return;
+document.getElementById("hSheck").innerText=acc.sheck.toLocaleString();
+document.getElementById("hTok").innerText=acc.tok.toLocaleString();
+document.getElementById("bagCnt").innerText=acc.bag.length;
+const hb=document.getElementById("hotbar");hb.innerHTML="";
+ITEMS.forEach(it=>{
+const cnt=it.type==="tool"?"":(acc.inv[it.id]||0);
+if(it.type!=="tool"&&cnt<=0&&selectedSlot!==it.id)return;
+hb.innerHTML+=`<div class="slot ${selectedSlot===it.id?'active':''}" onclick="selectedSlot='${it.id}';updateUI()">${cnt!==''?`<span class="slot-cnt">${cnt}</span>`:''}<span style="font-size:1.4rem">${it.icon}</span><span>${it.name}</span></div>`;
+});
+}
+function toast(msg){const b=document.getElementById("toasts"),el=document.createElement("div");el.className="toast";el.innerText=msg;b.appendChild(el);setTimeout(()=>el.remove(),2300)}
+
+setInterval(()=>{
+if(!me)return;const acc=myAcc();let spd=curWeather==="rainbow"?2.2:(curWeather==="rain"?1.6:1);
+acc.pets.filter(x=>x.eq).forEach(pt=>spd+=PET_INFO[pt.type].spd);
+let chg=false;acc.plots.forEach(p=>{if(p.id){const m=ITEMS.find(x=>x.id===p.id);if(p.prog<m.sec){p.prog+=.5*spd;chg=true}}});
+if(chg)saveMe(acc);
+},500);
+
+function loop(){
+requestAnimationFrame(loop);
+let vx=moveVec.x,vy=moveVec.y;
+if(keys["w"]||keys["arrowup"]){vx-=0.7;vy-=0.7}
+if(keys["s"]||keys["arrowdown"]){vx+=0.7;vy+=0.7}
+if(keys["a"]||keys["arrowleft"]){vx-=0.7;vy+=0.7}
+if(keys["d"]||keys["arrowright"]){vx+=0.7;vy-=0.7}
+
+if(Math.hypot(vx,vy)>0.05){
+player.x=Math.max(-7,Math.min(7,player.x+vx*0.07));
+player.y=Math.max(-7,Math.min(7,player.y+vy*0.07));
+player.walk+=0.25;
+}else player.walk=0;
+
+petTrail.forEach((pt,i)=>{
+const target=i===0?player:petTrail[i-1];
+const dx=target.x-pt.x,dy=target.y-pt.y,d=Math.hypot(dx,dy);
+if(d>0.9){pt.x+=dx*0.08;pt.y+=dy*0.08}
+});
+
+checkProximity();
+renderWorld();
+}
+
+window.onload=()=>{const s=localStorage.getItem("gag_iso_s");if(s&&getDB()[s])enterGame(s);loop()};
+</script>
+</body>
+</html>
